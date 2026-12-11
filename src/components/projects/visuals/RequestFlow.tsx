@@ -42,7 +42,7 @@ export function RequestFlow() {
           </button>
         ))}
       </div>
-      <pre className="mt-4 overflow-x-auto font-mono text-[0.8125rem] text-built">
+      <pre className="mt-4 whitespace-pre-wrap break-words font-mono text-[0.8125rem] text-built">
         <code>{bodies[mode]}</code>
       </pre>
       <ol className="mt-4" aria-live="polite">

@@ -85,7 +85,7 @@ export function SiteHeader() {
         </ul>
       </nav>
       <noscript>
-        <style>{"#site-menu{display:flex}"}</style>
+        <style>{"#site-menu{display:flex}button[aria-controls=site-menu]{display:none}"}</style>
       </noscript>
     </header>
   );
