@@ -16,6 +16,7 @@ interface ProjectArticleProps {
 
 /** The default project layout. Adding a project needs only data; a visual is optional. */
 export function ProjectArticle({ project, visual, flip = false, compact = false }: ProjectArticleProps) {
+  const learnedItems = compact ? [...project.highlights, ...project.learned] : project.learned;
   return (
     <article id={project.id} aria-labelledby={`${project.id}-title`} className="border-t border-line pt-12">
       <ProjectHeader project={project} titleClass={compact ? "text-2xl" : "text-3xl"} />
@@ -42,12 +43,11 @@ export function ProjectArticle({ project, visual, flip = false, compact = false 
           <Block title="Challenges and decisions">
             <Notes items={project.decisions} />
           </Block>
-          <Block title={compact ? "What it involved" : "What I learned"}>
-            <Bullets
-              items={compact ? [...project.highlights, ...project.learned] : project.learned}
-              className="[--tick:var(--color-edge)]"
-            />
-          </Block>
+          {learnedItems.length > 0 && (
+            <Block title={compact ? "What it involved" : "What I learned"}>
+              <Bullets items={learnedItems} className="[--tick:var(--color-edge)]" />
+            </Block>
+          )}
         </div>
         {visual && <div className={`min-w-0 ${flip && !compact ? "lg:order-first" : ""}`}>{visual}</div>}
       </div>

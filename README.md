@@ -53,9 +53,11 @@ Unknown details are `null` or empty and show as dashed "to be added" labels. Fil
    The type check fails until the entry is complete.
 3. Optional: add a diagram or demo to `visuals` in `src/components/projects/Projects.tsx`.
 
-The project list and hero map pick it up automatically. The map's spacing was tuned for the current
-number of nodes, so look at it on a narrow screen afterwards and adjust the constants at the top of
-`src/components/hero/CrawlMap.tsx` if labels touch.
+The project list and skills evidence pick it up automatically. The hero map does not scale as well:
+its spacing was tuned by hand for the current five projects. In a test with a sixth project its
+labels overlapped on phone-width screens (they stayed clear from 1024px up), and the links still
+worked. After adding a project, check the map at 320px and 390px wide and retune the constants at the
+top of `src/components/hero/CrawlMap.tsx`, or drop the project nodes from `siteGraph.ts`.
 
 Keep finished and planned work apart: planned features belong only in the planned lists.
 

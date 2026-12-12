@@ -31,7 +31,7 @@ export const projects: Record<ProjectId, Project> = {
       },
       {
         title: "Retire code that worked",
-        body: "Once HttpClient covered what my response parser did, I moved the parser into an archive package and marked it deprecated rather than keep two paths alive.",
+        body: "HttpClient already did what my response parser did, so I moved the parser into an archive package and marked it deprecated. The hand-written socket code is still in PageFetcher as an unused method.",
       },
       {
         title: "Discovered is not the same as visited",
@@ -77,13 +77,13 @@ export const projects: Record<ProjectId, Project> = {
         body: "The prompt asks the model to respect the word limit, and the controller trims the reply anyway if it doesn’t.",
       },
       {
-        title: "Say what went wrong",
-        body: "A request with neither text nor URL is rejected, and an unreachable page or a stopped Ollama each raise their own message.",
+        title: "Fail with a specific reason",
+        body: "A request with neither text nor URL, an unreachable page and an unavailable Ollama each throw an exception with its own message. The API does not yet turn those into custom HTTP error responses.",
       },
     ],
     myPart: null,
     learned: [
-      "Writing my first Spring Boot controller and data transfer object",
+      "Writing a Spring Boot controller and the data transfer objects behind it",
       "Calling one HTTP service from inside another and handling it being away",
     ],
   },
@@ -107,16 +107,16 @@ export const projects: Record<ProjectId, Project> = {
     ],
     decisions: [
       {
-        title: "Separate responsibilities with MVC",
-        body: "Telemetry data, the dashboard and the code that connects them are kept apart so each can change on its own.",
+        title: "Model-View-Controller",
+        body: "The code is organized with the MVC pattern.",
       },
       {
-        title: "One strategy per kind of anomaly",
-        body: "Each check is interchangeable behind a shared interface, so adding a rule does not mean rewriting the monitor.",
+        title: "Strategy pattern",
+        body: "The design uses the Strategy pattern.",
       },
     ],
     myPart: null,
-    learned: ["Processing a stream of telemetry", "Designing detection rules as swappable objects"],
+    learned: [],
   },
 
   "pothole-detection": {
@@ -158,7 +158,7 @@ export const projects: Record<ProjectId, Project> = {
     myPart: [
       "Detecting when the phone is driving from GPS speed",
       "The SQLite event store and the periodic upload to the backend",
-      "The first version of the gyroscope reorientation module, which a teammate then refined",
+      "The first version of the gyroscope reorientation module",
     ],
     learned: ["Working with noisy sensor data", "Designing for a connection that comes and goes"],
   },
@@ -187,7 +187,7 @@ export const projects: Record<ProjectId, Project> = {
       "A game mode dialog",
       "Javadoc for more than 15 classes and methods",
     ],
-    learned: ["Coordinating interfaces while teammates build panels at the same time"],
+    learned: [],
   },
 };
 
@@ -218,14 +218,14 @@ export const spiderThread = {
     "Docker support",
   ],
   archived: [
-    "HTTP and HTTPS GET requests written by hand over Socket and SSLSocket",
-    "A response parser for status codes, headers, Content-Length and chunked bodies",
+    "HTTP and HTTPS GET requests written by hand over Socket and SSLSocket (still in PageFetcher, now unused)",
+    "A response parser for status codes, headers, Content-Length and chunked bodies (in the archive package, marked deprecated)",
   ],
   nextChallenge:
     "Making the crawl concurrent means the queue and both sets have to be safe to share between threads.",
   timeline: [
     { when: "September 2026", what: "Opened sockets, sent GET requests by hand and printed the raw replies." },
-    { when: "September 2026", what: "Wrote a response parser, then an HTML parser that separates tags from text." },
+    { when: "September 2026", what: "Wrote an HTML parser that separates tags from text, then a parser for HTTP responses." },
     { when: "November 2026", what: "Split the code into MVC packages and moved fetching to HttpClient." },
     { when: "November 2026", what: "Converted to Maven and added the first JavaFX window." },
     { when: "December 2026", what: "Added link extraction, the crawl queue, URL normalization and live progress." },

@@ -69,7 +69,7 @@ export function DroneSketch() {
         </Box>
       </div>
       <figcaption className="mt-3 text-sm text-muted">
-        A sketch of the design, not a screenshot of the application.
+        A generic sketch of how Strategy and MVC can fit a monitor like this. It is not the team’s code, and the real class layout may differ.
       </figcaption>
     </figure>
   );
