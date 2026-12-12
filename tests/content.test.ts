@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { otherRepos, projectOrder, projects, spiderThread } from "@/content/projects";
 import { navLinks, siteGraph } from "@/content/siteGraph";
+import { education } from "@/content/profile";
 import { skillGroups } from "@/content/skills";
 
 const allSource = (dir: string): string =>
@@ -45,6 +46,21 @@ describe("content", () => {
 
   it("keeps phone numbers off the public site", () => {
     expect(allSource("src")).not.toMatch(/\b\d{3}[-. )]\s?\d{3}[-. ]\d{4}\b/);
+  });
+
+  it("keeps the student number and grades off the public site", () => {
+    expect(allSource("src")).not.toMatch(/2476934/);
+    expect(JSON.stringify(education)).not.toMatch(/gpa|grade/i);
+  });
+
+  it("lists each course once, with a code and a title", () => {
+    const courses = education.coursework.flatMap((group) => group.courses);
+    expect(courses.length).toBeGreaterThan(0);
+    expect(new Set(courses.map((course) => course.code)).size).toBe(courses.length);
+    for (const course of courses) {
+      expect(course.code).toMatch(/^[A-Z]+ \d{3}$/);
+      expect(course.title.length).toBeGreaterThan(3);
+    }
   });
 
   it("has a map node for every navigation link", () => {

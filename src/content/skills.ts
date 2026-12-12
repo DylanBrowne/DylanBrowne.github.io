@@ -58,6 +58,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "MVC", usedIn: ["spiderthread", "drone-monitor"] },
       { name: "Observer pattern", usedIn: ["tetris"] },
       { name: "Strategy pattern", usedIn: ["drone-monitor"] },
+      { name: "UML", usedIn: ["drone-monitor"] },
       { name: "Sensor data processing", usedIn: ["pothole-detection"] },
       { name: "API integration", usedIn: ["transcript-summarizer", "pothole-detection"] },
       { name: "Unit testing", usedIn: [] },

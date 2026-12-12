@@ -31,7 +31,7 @@ Text lives in `src/content/`, separate from the components.
 
 | File | Holds |
 | --- | --- |
-| `profile.ts` | Name, intro, about, links, education, coursework |
+| `profile.ts` | Name, intro, about, links, education and coursework (grouped, with the current quarter marked in progress) |
 | `projects.ts` | Project write-ups, SpiderThread's built / in progress / planned lists |
 | `skills.ts` | Skill groups and where each skill was used |
 | `experience.ts` | Jobs |
@@ -42,7 +42,6 @@ Text lives in `src/content/`, separate from the components.
 Unknown details are `null` or empty and show as dashed "to be added" labels. Fill them in, or set
 `showPlaceholders = false` in `profile.ts` to hide them. Currently missing:
 
-- Relevant coursework
 - Drone monitor: dates, repository link, your contribution
 - Tetris: repository link
 

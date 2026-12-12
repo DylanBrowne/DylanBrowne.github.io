@@ -27,7 +27,7 @@ export function DroneSketch() {
 
   return (
     <figure className="panel m-0 p-5">
-      <Box title="Telemetry from each drone">
+      <Box title="Simulated telemetry from each drone">
         <ul className="flex flex-wrap gap-1.5 font-mono text-xs">
           {fields.map((field) => (
             <li

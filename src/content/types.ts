@@ -7,6 +7,19 @@ export type ProjectId =
 
 export type OtherRepoId = "leetcode-tracker" | "neetcode-submissions";
 
+export interface Course {
+  /** As on the transcript, e.g. "TCSS 342". */
+  code: string;
+  title: string;
+}
+
+export interface CourseGroup {
+  title: string;
+  /** Marks a group of courses that are still being taken. */
+  inProgress?: boolean;
+  courses: Course[];
+}
+
 export interface Note {
   title: string;
   body: string;

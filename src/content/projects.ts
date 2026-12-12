@@ -93,14 +93,14 @@ export const projects: Record<ProjectId, Project> = {
     name: "Autonomous Drone Security Monitor",
     shortName: "Drones",
     summary:
-      "A team project that watches telemetry from several drones, flags readings that look unsafe, shows them on a dashboard and records each anomaly in SQLite.",
-    team: "Team project",
+      "A class team project that processes simulated telemetry from several drones, flags readings that look unsafe, shows them on a dashboard and records each anomaly in SQLite.",
+    team: "Class team project",
     solo: false,
     period: null,
     repo: null,
-    technologies: ["Java", "SQLite", "MVC", "Strategy pattern"],
+    technologies: ["Java", "SQLite", "MVC", "Strategy pattern", "UML"],
     highlights: [
-      "Tracks GPS position, altitude, battery, orientation and velocity for multiple drones",
+      "Simulates telemetry for multiple drones: GPS position, altitude, battery, orientation and velocity",
       "Detects unsafe battery levels, sharp turns and GPS jumps",
       "Shows telemetry on a dashboard",
       "Records anomalies persistently in SQLite",
@@ -113,6 +113,10 @@ export const projects: Record<ProjectId, Project> = {
       {
         title: "Strategy pattern",
         body: "The design uses the Strategy pattern.",
+      },
+      {
+        title: "UML",
+        body: "The system was designed in UML.",
       },
     ],
     myPart: null,
@@ -183,7 +187,8 @@ export const projects: Record<ProjectId, Project> = {
     ],
     myPart: [
       "Observer pattern with PropertyChangeListener across four or more listener classes",
-      "Two threshold detectors that trigger interface changes, including a flashing border",
+      "Two threshold detectors that trigger interface changes, including a flashing border driven by a reusable Timer",
+      "Extensions to the GameState enum",
       "A game mode dialog",
       "Javadoc for more than 15 classes and methods",
     ],
