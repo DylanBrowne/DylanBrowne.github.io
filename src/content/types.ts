@@ -39,6 +39,8 @@ export interface Project {
   period: string | null;
   /** null renders a placeholder. Never put a guessed URL here. */
   repo: string | null;
+  /** Hackathon submission page, when there is one. */
+  devpost?: string;
   technologies: string[];
   highlights: string[];
   decisions: Note[];

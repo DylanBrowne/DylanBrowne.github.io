@@ -5,7 +5,7 @@ export function Experience() {
   return (
     <Section id="experience" title="Experience">
       <p className="mt-4 max-w-[40rem] text-muted">
-        Not software jobs, but work that involved training others and working on a team.
+        These aren’t software jobs. The Starbucks one includes training new teammates.
       </p>
       <ul className="mt-8 space-y-10">
         {roles.map((role) => (

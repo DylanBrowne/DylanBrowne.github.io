@@ -5,9 +5,9 @@ import { useState } from "react";
 const fields = ["GPS", "Altitude", "Battery", "Orientation", "Velocity"];
 
 const rules = [
-  { name: "Low battery", reads: "Battery", flags: "a drone whose charge has fallen to an unsafe level" },
-  { name: "Sharp turn", reads: "Orientation", flags: "a heading change too abrupt to be normal flight" },
-  { name: "GPS jump", reads: "GPS", flags: "a position that moved further than the drone could have" },
+  { name: "Low battery", reads: "Battery", flags: "a drone whose battery is dangerously low" },
+  { name: "Sharp turn", reads: "Orientation", flags: "a turn too sharp to be normal flight" },
+  { name: "GPS jump", reads: "GPS", flags: "a position that moved farther than the drone could have" },
 ];
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
@@ -62,14 +62,14 @@ export function DroneSketch() {
       <Arrow />
       <div className="grid grid-cols-2 gap-3">
         <Box title="Dashboard">
-          <p className="text-sm text-muted">The view: shows telemetry as it arrives</p>
+          <p className="text-sm text-muted">Shows telemetry as it arrives</p>
         </Box>
         <Box title="SQLite">
-          <p className="text-sm text-muted">Keeps a lasting record of anomalies</p>
+          <p className="text-sm text-muted">Saves anomalies for later</p>
         </Box>
       </div>
       <figcaption className="mt-3 text-sm text-muted">
-        A generic sketch of how Strategy and MVC can fit a monitor like this. It is not the team’s code, and the real class layout may differ.
+        A generic sketch of how Strategy and MVC can fit a monitor like this. It isn’t the team’s code, so the real class layout may differ.
       </figcaption>
     </figure>
   );

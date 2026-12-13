@@ -8,8 +8,8 @@ export const roles: Role[] = [
     period: "October 2022 to now",
     note: "Part-time",
     points: [
-      "Mentored five or more new teammates through onboarding and day-to-day training",
-      "Serve 200+ customers a day, setting priorities and coordinating with the team during rushes",
+      "Trained five or more new teammates, from onboarding through day-to-day work",
+      "Serve 200+ customers a day, and work with the team to set priorities during rushes",
       "Named Partner of the Quarter twice for consistency, leadership and teamwork",
       "Earned the Certified Coffee Master certification",
     ],

@@ -41,7 +41,7 @@ export function StackSketch() {
         {danger ? "The detector fired and the border listener raised a warning." : "The detector is watching."}
       </p>
       <figcaption className="mt-1 text-sm text-muted">
-        A browser sketch of the detector-and-listener idea. It is not the team’s Java code.
+        A browser sketch of the detector-and-listener idea. It isn’t the team’s Java code.
       </figcaption>
     </figure>
   );

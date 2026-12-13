@@ -14,15 +14,15 @@ export const profile = {
   github: "https://github.com/DylanBrowne",
   linkedin: "https://www.linkedin.com/in/dbrowne31/",
   description:
-    "Dylan Browne is a Computer Science & Systems student at UW Tacoma who builds crawlers, APIs and apps to understand how software works underneath.",
+    "Dylan Browne is a Computer Science & Systems student at UW Tacoma. His projects include a Java web crawler, a summarizer API and a pothole-detection app.",
   intro: [
-    "I like knowing what happens underneath. My web crawler began as HTTP requests written by hand over raw sockets, reading the server’s reply one byte at a time.",
-    "I started SpiderThread without a tutorial because I wanted to work out each step myself. I’m looking for a software engineering internship for Summer 2027.",
+    "I like figuring out how things work under the hood. My web crawler started as HTTP requests I wrote by hand over raw sockets, reading the reply one byte at a time.",
+    "I built SpiderThread without a tutorial so I’d have to work out each step myself. I’m looking for a software engineering internship for Summer 2027.",
   ],
   about: [
-    "I’m most curious about what sits below the code I call: how a request travels, what a response looks like before a library tidies it up, and why one data structure fits a job when another doesn’t.",
-    "That pulls me toward backend and systems work, networking, distributed systems and the fundamentals under them. I’m also interested in game development, especially in C++, and in data engineering. I want to build practical projects that go beyond CRUD apps.",
-    "I like growing a project in steps. SpiderThread started by printing one page’s HTML. It now follows the links it finds. Stopping a crawl and better error handling are in progress, and concurrency and storage are planned.",
+    "What I enjoy most is finding out what’s under the code I call: how a request travels, what a response looks like before a library cleans it up, and why one data structure fits a job better than another.",
+    "So I lean toward backend and systems work, networking and distributed systems. I’m also interested in game development in C++ and in data engineering, and I’d like my projects to be useful, not just another CRUD app.",
+    "I like growing a project a step at a time. SpiderThread began by printing one page’s HTML, and now it follows the links it finds. I’m working on stopping a crawl and handling errors better, and I plan to add concurrency and storage.",
   ],
 } as const;
 

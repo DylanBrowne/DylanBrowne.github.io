@@ -63,6 +63,12 @@ describe("content", () => {
     }
   });
 
+  it("links to Devpost only with a plain project address", () => {
+    for (const project of Object.values(projects)) {
+      if (project.devpost) expect(project.devpost).toMatch(/^https:\/\/devpost\.com\/software\/[\w-]+$/);
+    }
+  });
+
   it("has a map node for every navigation link", () => {
     for (const { id } of navLinks) expect(siteGraph[id], id).toBeDefined();
   });

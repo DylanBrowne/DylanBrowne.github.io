@@ -33,6 +33,13 @@ export function ProjectHeader({ project, titleClass }: { project: Project; title
             )}
           </Fact>
         )}
+        {project.devpost && (
+          <Fact term="Devpost">
+            <a className="link" href={project.devpost}>
+              Hackathon submission
+            </a>
+          </Fact>
+        )}
       </dl>
       <p className="mt-4 max-w-[44rem] text-lg text-muted">{project.summary}</p>
       <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-2 text-sm">

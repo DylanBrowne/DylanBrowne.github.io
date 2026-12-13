@@ -71,8 +71,8 @@ export function ThresholdDemo() {
         Catches {caught} of {potholes} potholes, with {falseAlarms} false {falseAlarms === 1 ? "alarm" : "alarms"}.
       </p>
       <figcaption className="mt-3 text-sm text-muted">
-        A made-up trace to show the trade-off, not data from the app: no single threshold here catches both
-        potholes while ignoring the dropped phone.
+        This trace is made up to show the trade-off. It isn’t data from the app. No single threshold here
+        catches both potholes and ignores the dropped phone.
       </figcaption>
     </figure>
   );

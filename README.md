@@ -51,6 +51,7 @@ Unknown details are `null` or empty and show as dashed "to be added" labels. Fil
 2. Add the entry to `projects`, and the id to `projectOrder`, in `src/content/projects.ts`.
    The type check fails until the entry is complete.
 3. Optional: add a diagram or demo to `visuals` in `src/components/projects/Projects.tsx`.
+4. Optional: set `devpost` on the project for a hackathon submission link (plain `devpost.com/software/...` address only).
 
 The project list and skills evidence pick it up automatically. The hero map does not scale as well:
 its spacing was tuned by hand for the current five projects. In a test with a sixth project its

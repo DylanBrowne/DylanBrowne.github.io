@@ -10,7 +10,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "SpiderThread",
     shortName: "SpiderThread",
     summary:
-      "A Java web crawler I’m building on my own to understand each step of crawling. Give it a URL and it fetches the page, pulls out the links and works through them breadth-first while a JavaFX dashboard shows what is processed and what is still queued.",
+      "A web crawler in Java that I’m building on my own. Give it a URL and it fetches the page, pulls out the links and works through them breadth-first. A JavaFX dashboard shows what’s done and what’s still queued.",
     team: "Solo project",
     solo: true,
     period: "September 2026 to now",
@@ -18,35 +18,35 @@ export const projects: Record<ProjectId, Project> = {
     technologies: ["Java", "Maven", "JavaFX", "HttpClient", "Sockets"],
     highlights: [
       "Fetches pages with Java’s HttpClient and follows redirects",
-      "Hand-written HTML parser that pulls quoted href values out of anchor tags",
-      "Breadth-first crawl using a FIFO queue, a discovered set and a visited set",
-      "JavaFX dashboard showing processed and queued URLs as the crawl runs",
-      "First version of background crawling, so the window stays responsive",
-      "First version of URL normalization: relative links resolved, HTTP and HTTPS only, fragments dropped (I had ChatGPT draft this class, then reviewed it)",
+      "An HTML parser I wrote by hand that pulls quoted href values out of anchor tags",
+      "Breadth-first crawl with a queue, a set of discovered URLs and a set of visited ones",
+      "A JavaFX dashboard that shows processed and queued URLs while the crawl runs",
+      "A first version of background crawling, so the window doesn’t freeze",
+      "A first version of URL cleanup: relative links resolved, only HTTP and HTTPS kept, fragments dropped. ChatGPT drafted this class and I reviewed it",
     ],
     decisions: [
       {
         title: "Read bytes, not lines",
-        body: "In the socket version, switching from BufferedReader to InputStream stopped line handling from altering the response before I could parse it.",
+        body: "In the socket version I switched from BufferedReader to InputStream, because reading by line changed the response before I could parse it.",
       },
       {
-        title: "Retire code that worked",
-        body: "HttpClient already did what my response parser did, so I moved the parser into an archive package and marked it deprecated. The hand-written socket code is still in PageFetcher as an unused method.",
+        title: "Setting aside code that worked",
+        body: "HttpClient already did what my response parser did, so I moved the parser into an archive package and marked it deprecated. The hand-written socket code is still in PageFetcher, unused.",
       },
       {
-        title: "Discovered is not the same as visited",
-        body: "A URL joins the discovered set as soon as it is queued, so a link repeated across many pages is only queued once.",
+        title: "Discovered isn’t the same as visited",
+        body: "A URL goes into the discovered set the moment it’s queued, so a link that shows up on many pages only gets queued once.",
       },
       {
         title: "Keep the window responsive",
-        body: "The crawl runs as a JavaFX Task on its own thread and sends read-only snapshots back to the interface.",
+        body: "The crawl runs as a JavaFX Task on its own thread and sends read-only snapshots back to the window.",
       },
     ],
     myPart: null,
     learned: [
-      "HTTP as text on the wire: request line, headers, status codes, chunked bodies",
+      "What HTTP looks like on the wire: the request line, headers, status codes and chunked bodies",
       "Parsing by walking a string one character at a time",
-      "How a queue and two hash sets turn a pile of links into an orderly traversal",
+      "How a queue and two sets turn a pile of links into an orderly crawl",
     ],
   },
 
@@ -55,7 +55,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "Transcript Summarizer",
     shortName: "Summarizer",
     summary:
-      "A Spring Boot REST API that turns pasted text, or a public web page, into a short summary using Llama 3.1 running on the same machine through Ollama.",
+      "A Spring Boot REST API that summarizes pasted text or a public web page. The summary comes from Llama 3.1 running on the same machine through Ollama.",
     team: "Solo project",
     solo: true,
     period: "Started February 2026",
@@ -70,21 +70,21 @@ export const projects: Record<ProjectId, Project> = {
     decisions: [
       {
         title: "One job per layer",
-        body: "Controllers deal with HTTP, a service does the summarizing, and small data objects describe what crosses each boundary.",
+        body: "Controllers handle HTTP, a service does the summarizing, and small data objects carry what passes between them.",
       },
       {
         title: "A prompt is a request, not a guarantee",
-        body: "The prompt asks the model to respect the word limit, and the controller trims the reply anyway if it doesn’t.",
+        body: "The prompt asks the model to stay under the word limit. If it doesn’t, the controller trims the reply anyway.",
       },
       {
         title: "Fail with a specific reason",
-        body: "A request with neither text nor URL, an unreachable page and an unavailable Ollama each throw an exception with its own message. The API does not yet turn those into custom HTTP error responses.",
+        body: "No text or URL, a page that can’t be reached and an Ollama that isn’t running each throw an exception with its own message. The API doesn’t turn those into custom HTTP errors yet.",
       },
     ],
     myPart: null,
     learned: [
-      "Writing a Spring Boot controller and the data transfer objects behind it",
-      "Calling one HTTP service from inside another and handling it being away",
+      "Writing a Spring Boot controller and the data objects behind it",
+      "Calling one HTTP service from another and handling it being down",
     ],
   },
 
@@ -93,7 +93,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "Autonomous Drone Security Monitor",
     shortName: "Drones",
     summary:
-      "A class team project that processes simulated telemetry from several drones, flags readings that look unsafe, shows them on a dashboard and records each anomaly in SQLite.",
+      "A class team project. It takes simulated telemetry from several drones, flags readings that look unsafe, shows them on a dashboard and saves each anomaly in SQLite.",
     team: "Class team project",
     solo: false,
     period: null,
@@ -103,20 +103,12 @@ export const projects: Record<ProjectId, Project> = {
       "Simulates telemetry for multiple drones: GPS position, altitude, battery, orientation and velocity",
       "Detects unsafe battery levels, sharp turns and GPS jumps",
       "Shows telemetry on a dashboard",
-      "Records anomalies persistently in SQLite",
+      "Saves anomalies in SQLite",
     ],
     decisions: [
       {
-        title: "Model-View-Controller",
-        body: "The code is organized with the MVC pattern.",
-      },
-      {
-        title: "Strategy pattern",
-        body: "The design uses the Strategy pattern.",
-      },
-      {
-        title: "UML",
-        body: "The system was designed in UML.",
+        title: "How it’s designed",
+        body: "The code follows the MVC pattern and uses the Strategy pattern, and we modeled the system in UML.",
       },
     ],
     myPart: null,
@@ -128,43 +120,50 @@ export const projects: Record<ProjectId, Project> = {
     name: "Pothole Detection App",
     shortName: "Potholes",
     summary:
-      "A hackathon app that listens for hard jolts while your phone is moving, records where they happened and uploads them to our team’s server.",
+      "An app from UHackathon 2026. It listens for hard jolts while your phone is moving, notes where they happened and sends them to our team’s server.",
     team: "Team of three, Here for Free Food (HF³)",
     solo: false,
     period: "May 2026",
     repo: "https://github.com/DylanBrowne/pothole_detection_app",
-    technologies: ["React Native", "Expo", "TypeScript", "SQLite", "Python", "FastAPI"],
+    devpost: "https://devpost.com/software/pothole-detector",
+    technologies: ["React Native", "Expo", "TypeScript", "SQLite"],
     highlights: [
-      "The accelerometer is only read while GPS shows the phone moving",
-      "A reading over 2.5 g triggers a half-second burst of motion data",
-      "Events are written to SQLite first and uploaded every 30 seconds",
+      "It only reads the accelerometer while GPS says the phone is moving",
+      "A reading over 2.5 g starts a half-second burst of motion data",
+      "Events are saved to SQLite first and uploaded every 30 seconds",
       "A map shows nearby reported potholes, colored by severity",
-      "The FastAPI backend lives in a separate repository",
+      "Runs on a phone through Expo Go",
+      "My teammates built the backend (FastAPI, in Docker) and a web dashboard, each in its own repository",
+      "The team used Claude and ChatGPT to build quickly, as the Devpost page says",
     ],
     decisions: [
       {
         title: "A phone can sit at any angle",
-        body: "The gyroscope tracks rotation during each burst so the app can still tell which way is up, however the phone is mounted.",
+        body: "The gyroscope tracks rotation during each burst, so the app can tell which way is up however the phone is mounted.",
       },
       {
         title: "Listening costs battery",
-        body: "A 50 Hz trigger watches for spikes, and faster sampling is only requested during a burst.",
+        body: "A 50 Hz trigger watches for spikes, and faster sampling only happens during a burst.",
       },
       {
         title: "One bump should count once",
-        body: "After a detection the app waits five seconds before it can fire again.",
+        body: "After a detection, the app waits five seconds before it can fire again.",
       },
       {
         title: "Roads have dead zones",
-        body: "Events that fail to upload stay marked as unsent and are retried on the next cycle.",
+        body: "Events that fail to upload stay marked as unsent and get retried on the next cycle.",
       },
     ],
     myPart: [
-      "Detecting when the phone is driving from GPS speed",
-      "The SQLite event store and the periodic upload to the backend",
+      "The mobile app, in this repository",
+      "Driving detection from GPS speed, the SQLite event store and the upload loop",
       "The first version of the gyroscope reorientation module",
     ],
-    learned: ["Working with noisy sensor data", "Designing for a connection that comes and goes"],
+    learned: [
+      "Working with noisy sensor data",
+      "Designing for a connection that comes and goes",
+      "A hackathon suits a smaller core app with less backend work. We took on a lot",
+    ],
   },
 
   tetris: {
@@ -172,21 +171,21 @@ export const projects: Record<ProjectId, Project> = {
     name: "Tetris",
     shortName: "Tetris",
     summary:
-      "A Java Swing Tetris built by a team of five, where the interface panels react to events from the game instead of reaching into it.",
+      "A Tetris game in Java Swing from a team of five. The game announces changes and the panels react to them, instead of reaching into the game.",
     team: "Team of five",
     solo: false,
     period: "February to March 2026",
     repo: null,
     technologies: ["Java", "Swing", "Observer pattern"],
-    highlights: ["Game logic, collision detection and state management behind a Swing interface"],
+    highlights: ["Game logic, collision detection and state, behind a Swing interface"],
     decisions: [
       {
         title: "Events instead of direct calls",
-        body: "The game announces changes and panels subscribe, so a new reaction can be added without rewiring the others.",
+        body: "The game announces changes and the panels subscribe, so adding a new reaction doesn’t mean rewiring the others.",
       },
     ],
     myPart: [
-      "Observer pattern with PropertyChangeListener across four or more listener classes",
+      "Four or more PropertyChangeListener classes for the Observer pattern",
       "Two threshold detectors that trigger interface changes, including a flashing border driven by a reusable Timer",
       "Extensions to the GameState enum",
       "A game mode dialog",
@@ -227,7 +226,7 @@ export const spiderThread = {
     "A response parser for status codes, headers, Content-Length and chunked bodies (in the archive package, marked deprecated)",
   ],
   nextChallenge:
-    "Making the crawl concurrent means the queue and both sets have to be safe to share between threads.",
+    "Going concurrent means the queue and both sets have to be safe to share between threads.",
   timeline: [
     { when: "September 2026", what: "Opened sockets, sent GET requests by hand and printed the raw replies." },
     { when: "September 2026", what: "Wrote an HTML parser that separates tags from text, then a parser for HTTP responses." },
@@ -240,7 +239,7 @@ export const spiderThread = {
 export const otherRepos: Record<OtherRepoId, Note & { href: string }> = {
   "leetcode-tracker": {
     title: "LeetCode tracker",
-    body: "A small Python script that logs practice problems, their patterns and my confidence in SQLite.",
+    body: "A small Python script that logs practice problems, the pattern each one uses and how confident I am, in SQLite.",
     href: "https://github.com/DylanBrowne/leetcode-tracker",
   },
   "neetcode-submissions": {
