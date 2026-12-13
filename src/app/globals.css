@@ -2,22 +2,30 @@
 
 /*
  * Colour carries meaning across the whole page:
- * amber = built or visited, cyan = planned or queued, coral = anomaly warnings.
+ * yellow = built or visited, cyan = planned or queued, pink = anomaly warnings.
+ * Everything else stays quiet so the neon only ever points at something.
  */
 @theme {
-  --color-ink: #0d1022;
-  --color-raised: #151a34;
-  --color-line: #2c335c;
-  --color-edge: #6d76ab;
-  --color-paper: #eef0fb;
-  --color-muted: #a9aed0;
-  --color-built: #ffc247;
-  --color-next: #52dcf2;
-  --color-alert: #ff8076;
+  --color-ink: #03040a;
+  --color-raised: #090c1a;
+  --color-line: #27336e;
+  --color-edge: #6a79d6;
+  --color-paper: #f4f6ff;
+  --color-muted: #a6aedd;
+  --color-built: #ffe814;
+  --color-next: #00e5ff;
+  --color-alert: #ff3d84;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Glow is kept small and only used on things that carry meaning. */
+  --glow-built: 0 0 8px color-mix(in srgb, var(--color-built) 55%, transparent);
+  --glow-next: 0 0 8px color-mix(in srgb, var(--color-next) 55%, transparent);
+  --glow-alert: 0 0 8px color-mix(in srgb, var(--color-alert) 55%, transparent);
 }
 
 @layer base {
@@ -38,17 +46,19 @@
     font-family: var(--font-sans);
     line-height: 1.65;
     overflow-wrap: break-word;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-stretch: 118%;
-    font-weight: 750;
-    letter-spacing: -0.015em;
-    line-height: 1.08;
+    font-stretch: 122%;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    line-height: 1.05;
     text-wrap: balance;
   }
 
@@ -100,7 +110,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--color-edge);
-    border-radius: 3px;
+    border-radius: 0;
     padding: 0.45rem 1.1rem;
     font-weight: 500;
     color: var(--color-paper);
@@ -108,19 +118,30 @@
   }
 
   .button:hover {
-    border-color: var(--color-paper);
+    border-color: var(--color-next);
+    color: var(--color-next);
+    box-shadow: var(--glow-next);
   }
 
+  /* One cut corner pair on the main call to action, nowhere else. */
   .button-solid {
     border-color: var(--color-built);
     background: var(--color-built);
     color: var(--color-ink);
-    font-weight: 600;
+    font-weight: 700;
+    clip-path: polygon(0.6rem 0, 100% 0, 100% calc(100% - 0.6rem), calc(100% - 0.6rem) 100%, 0 100%, 0 0.6rem);
   }
 
   .button-solid:hover {
-    border-color: var(--color-paper);
-    background: var(--color-paper);
+    border-color: var(--color-next);
+    background: var(--color-next);
+    color: var(--color-ink);
+    box-shadow: none;
+  }
+
+  /* clip-path would cut the focus ring off, so the cut corners give way to a plain box while focused. */
+  .button-solid:focus-visible {
+    clip-path: none;
   }
 
   /* A pressed toggle is filled, so state never relies on colour alone. */
@@ -128,15 +149,17 @@
     border-color: var(--color-paper);
     background: var(--color-paper);
     color: var(--color-ink);
+    box-shadow: none;
   }
 
   .panel {
     min-width: 0;
     border: 1px solid var(--color-line);
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--color-raised);
   }
 
+  /* Lists can set --tick to recolour the markers and --tick-glow: none to switch the glow off. */
   .ticks > li {
     position: relative;
     padding-left: 1.35rem;
@@ -150,18 +173,52 @@
     width: 0.5rem;
     height: 0.5rem;
     background: var(--tick, var(--color-built));
+    box-shadow: var(--tick-glow, var(--glow-built));
   }
 
-  /* Work in progress: an amber outline, not yet filled in. */
+  /* Work in progress: a yellow outline, not yet filled in. */
   .ticks-progress > li::before {
     background: transparent;
     border: 2px solid var(--color-built);
   }
 
-  /* Planned items get an outline instead of a fill. */
+  /* Planned items get a cyan outline instead of a fill. */
+  .ticks-planned > li {
+    --tick-glow: var(--glow-next);
+  }
+
   .ticks-planned > li::before {
     background: transparent;
     border: 2px solid var(--color-next);
+  }
+
+  /*
+   * The frame around the hero map: a faint grid that fades out toward the edges
+   * and a pair of corner marks. This is the one place the page gets a "screen" feel.
+   * They are real elements, not pseudo-elements, so contrast checkers can still
+   * see that every label sits on its own solid background.
+   */
+  .hud-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-edge) 22%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-edge) 22%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  }
+
+  .hud-marks {
+    position: absolute;
+    inset: -0.5rem;
+    pointer-events: none;
+    --mark: var(--color-next);
+    background:
+      linear-gradient(var(--mark), var(--mark)) 0 0 / 1rem 2px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 0 0 / 2px 1rem no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 100% / 1rem 2px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 100% / 2px 1rem no-repeat;
   }
 }
 

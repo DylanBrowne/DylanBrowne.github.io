@@ -45,7 +45,7 @@ export function ProjectArticle({ project, visual, flip = false, compact = false 
           </Block>
           {learnedItems.length > 0 && (
             <Block title={compact ? "What it involved" : "What I learned"}>
-              <Bullets items={learnedItems} className="[--tick:var(--color-edge)]" />
+              <Bullets items={learnedItems} className="[--tick-glow:none] [--tick:var(--color-edge)]" />
             </Block>
           )}
         </div>

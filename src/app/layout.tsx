@@ -50,7 +50,7 @@ export const metadata: Metadata = {
   twitter: { card: siteUrl ? "summary_large_image" : "summary", title, description: profile.description },
 };
 
-export const viewport: Viewport = { themeColor: "#0d1022", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#03040a", colorScheme: "dark" };
 
 const person = {
   "@context": "https://schema.org",

@@ -30,7 +30,7 @@ export function SpiderThreadStudy() {
             loading="lazy"
             decoding="async"
             alt="SpiderThread’s JavaFX window during a crawl: a URL field and Crawl button, the current URL, counts of processed and queued pages, and a list for each."
-            className="h-auto w-full rounded border border-line"
+            className="h-auto w-full border border-edge"
           />
           <figcaption className="mt-2 text-sm text-muted">
             The dashboard from the repository, partway through crawling a 12-page local test site.
@@ -46,7 +46,7 @@ export function SpiderThreadStudy() {
                 )}
                 <span
                   aria-hidden="true"
-                  className="grid size-[1.65rem] shrink-0 place-items-center rounded-full border border-edge text-xs"
+                  className="grid size-[1.65rem] shrink-0 place-items-center border border-edge text-xs"
                 >
                   {index + 1}
                 </span>
@@ -83,7 +83,7 @@ export function SpiderThreadStudy() {
         <Block title="From raw sockets to HttpClient">
           <CodeTabs />
           <p className="mt-4 text-sm text-muted">Written first, now archived in the repository:</p>
-          <Bullets items={spiderThread.archived} className="mt-2 text-sm [--tick:var(--color-edge)]" />
+          <Bullets items={spiderThread.archived} className="mt-2 text-sm [--tick-glow:none] [--tick:var(--color-edge)]" />
         </Block>
         <div className="space-y-8">
           <Block title="Engineering decisions">

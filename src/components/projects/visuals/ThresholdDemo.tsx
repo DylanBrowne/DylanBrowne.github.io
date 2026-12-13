@@ -36,7 +36,7 @@ export function ThresholdDemo() {
           <span
             key={index}
             data-testid="hit"
-            className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-alert"
+            className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-alert shadow-[var(--glow-alert)]"
             style={{ left: x(index), top: y(trace[index] ?? 0) }}
           />
         ))}

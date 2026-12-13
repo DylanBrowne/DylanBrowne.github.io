@@ -65,6 +65,8 @@ export function CrawlMap() {
   return (
     <figure className="@container m-0 min-w-0">
       <div role="group" aria-label="Map of this page" className="relative aspect-[560/430] w-full @max-[30rem]:aspect-[560/500]">
+        <span aria-hidden="true" className="hud-grid" />
+        <span aria-hidden="true" className="hud-marks" />
         <svg
           viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
           preserveAspectRatio="none"
@@ -96,6 +98,11 @@ export function CrawlMap() {
                 vectorEffect="non-scaling-stroke"
                 strokeWidth={status === "unseen" ? 1 : 1.75}
                 strokeDasharray={status === "queued" ? "5 5" : undefined}
+                style={
+                  status === "unseen"
+                    ? undefined
+                    : { filter: `drop-shadow(0 0 3px var(--color-${status === "visited" ? "built" : "next"}))` }
+                }
                 stroke={
                   status === "visited"
                     ? "var(--color-built)"
@@ -114,7 +121,7 @@ export function CrawlMap() {
             return (
               <li
                 key={node.id}
-                className="absolute"
+                className="absolute z-10"
                 style={{ left: `${(node.x / VIEW.width) * 100}%`, top: `${(node.y / VIEW.height) * 100}%` }}
               >
                 <a
@@ -124,19 +131,19 @@ export function CrawlMap() {
                     left ? "right-[-7px] flex-row-reverse" : "left-[-7px]"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`size-3.5 shrink-0 rounded-full border-2 ${
-                      status === "visited"
-                        ? "border-built bg-built"
-                        : status === "queued"
-                          ? "border-next bg-ink"
-                          : "border-edge bg-ink"
-                    } ${state.last?.id === node.id && !done ? "outline outline-2 outline-offset-2 outline-built" : ""}`}
-                  />
-                  <span
-                    className={`rounded-sm bg-ink px-1 group-hover:underline ${status === "unseen" ? "text-muted" : "text-paper"}`}
-                  >
+                  {/* The marker is a diamond: 14px box so labels keep their spacing, 10px square turned 45 degrees. */}
+                  <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center">
+                    <span
+                      className={`size-2.5 rotate-45 border-2 ${
+                        status === "visited"
+                          ? "border-built bg-built shadow-[var(--glow-built)]"
+                          : status === "queued"
+                            ? "border-next bg-ink shadow-[var(--glow-next)]"
+                            : "border-edge bg-ink"
+                      } ${state.last?.id === node.id && !done ? "outline outline-2 outline-offset-2 outline-built" : ""}`}
+                    />
+                  </span>
+                  <span className={`bg-ink px-1 group-hover:underline ${status === "unseen" ? "text-muted" : "text-paper"}`}>
                     {labelOf(node.id)}
                   </span>
                 </a>

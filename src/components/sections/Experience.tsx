@@ -19,7 +19,7 @@ export function Experience() {
                 {role.note && `, ${role.note.toLowerCase()}`}
               </p>
             </div>
-            <ul className="ticks max-w-[44rem] space-y-1.5 text-muted [--tick:var(--color-edge)]">
+            <ul className="ticks max-w-[44rem] space-y-1.5 text-muted [--tick-glow:none] [--tick:var(--color-edge)]">
               {role.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
