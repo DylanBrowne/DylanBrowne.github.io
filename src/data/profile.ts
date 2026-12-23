@@ -7,5 +7,5 @@ export const profile = {
   github: "https://github.com/DylanBrowne",
   linkedin: "https://www.linkedin.com/in/dbrowne31/",
   /** Path to a PDF in public/. Set to null to hide the link. */
-  resume: null as string | null,
+  resume: "/dylan-browne-resume.pdf" as string | null,
 };
