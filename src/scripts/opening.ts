@@ -7,6 +7,35 @@ import { DIVE_TARGET } from "./terrain";
 /** Camera height above the seabed at the start. The still image in build-terrain.ts assumes this too. */
 const START_HEIGHT = 9;
 
+const SHADOW = "rgb(3 16 26 / 0.55)";
+/** How soft the shadows are, and how finely they are drawn, both relative to the map's own units. */
+const SHADOW_BLUR = 3.1;
+const SHADOW_DETAIL = 1.2;
+
+/**
+ * Draws each layer's blurred shadow once, so that diving only has to move it. Blurring on every
+ * frame drops Firefox below 20 frames a second on a full screen.
+ */
+async function drawShadows({ width, height, shapes }: Terrain) {
+  const shadows: HTMLCanvasElement[] = [];
+  for (const shape of shapes) {
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * SHADOW_DETAIL);
+    canvas.height = Math.round(height * SHADOW_DETAIL);
+    const pen = canvas.getContext("2d")!;
+    // The layer itself falls outside the canvas and only its shadow lands inside.
+    pen.setTransform(SHADOW_DETAIL, 0, 0, SHADOW_DETAIL, -canvas.width, 0);
+    pen.shadowOffsetX = canvas.width;
+    pen.shadowBlur = SHADOW_BLUR * SHADOW_DETAIL;
+    pen.shadowColor = SHADOW;
+    pen.fill(shape, "evenodd");
+    shadows.push(canvas);
+    // Let the browser respond to scrolling and taps before the next one.
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  return shadows;
+}
+
 /** Sinks a camera through the layers of the Sound until only deep water is left. */
 export function startOpening(root: HTMLElement) {
   if (!isLive()) return;
@@ -19,10 +48,11 @@ export function startOpening(root: HTMLElement) {
   let view = { width: 0, height: 0, density: 1 };
   let density = 1.5;
   let wide = true;
-  let softShadows = true;
+  let fills: CanvasGradient[] = [];
+  let shadows: HTMLCanvasElement[] = [];
   let terrain: Terrain | undefined;
 
-  const drawMap = ({ width, height, shapes, ...rest }: Terrain, progress: number) => {
+  const drawMap = ({ width, height, shapes }: Terrain, progress: number) => {
     if (!context) return;
     const dive = easeInOut(range(progress, 0.02, 0.74));
     const cover = Math.max(view.width / width, view.height / height) * 1.05;
@@ -31,24 +61,27 @@ export function startOpening(root: HTMLElement) {
     const centerX = lerp(view.width * (wide ? 0.6 : 0.56), view.width / 2, dive);
     const centerY = lerp(view.height * 0.47, view.height / 2, dive);
 
+    const place = (scale: number, shiftX = 0, shiftY = 0) =>
+      context.setTransform(
+        view.density * scale, 0, 0, view.density * scale,
+        view.density * (centerX - targetX * scale) + shiftX, view.density * (centerY - targetY * scale) + shiftY,
+      );
+
     context.setTransform(1, 0, 0, 1, 0, 0);
-    context.shadowColor = "transparent";
     context.fillStyle = DEEP;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.shadowColor = "rgb(3 16 26 / 0.55)";
+    const drop = (2.2 + spread * 26) * view.density;
     shapes.forEach((shape, i) => {
       const distance = camera + 0.9 - (i + 1) * spread * 0.92;
       if (distance < 0.11) return; // The camera is already below this layer.
       const scale = (cover * (START_HEIGHT + 0.9)) / distance;
-      const drop = (2.2 + spread * 26) * view.density;
-      context.setTransform(
-        view.density * scale, 0, 0, view.density * scale,
-        view.density * (centerX - targetX * scale), view.density * (centerY - targetY * scale),
-      );
-      context.shadowBlur = softShadows ? drop * 1.5 : 0;
-      context.shadowOffsetX = drop * 0.45;
-      context.shadowOffsetY = drop * 0.8;
-      context.fillStyle = layerFill(context, { width, height, ...rest }, i);
+      const shadow = shadows[i];
+      if (shadow) {
+        place(scale, drop * 0.45, drop * 0.8);
+        context.drawImage(shadow, 0, 0, width, height);
+      }
+      place(scale);
+      context.fillStyle = fills[i]!;
       context.fill(shape, "evenodd");
     });
   };
@@ -63,7 +96,7 @@ export function startOpening(root: HTMLElement) {
     resize,
     simplify: () => {
       density = 1;
-      softShadows = false;
+      shadows = [];
       resize();
     },
     draw: (progress) => {
@@ -82,7 +115,10 @@ export function startOpening(root: HTMLElement) {
   });
 
   loadTerrain().then(
-    (loaded) => {
+    async (loaded) => {
+      if (!context) return;
+      fills = loaded.shapes.map((_, i) => layerFill(context, loaded, i));
+      shadows = await drawShadows(loaded);
       terrain = loaded;
       redraw();
       requestAnimationFrame(() => root.classList.add("drawn"));
