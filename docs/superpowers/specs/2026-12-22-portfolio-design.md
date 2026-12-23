@@ -1,6 +1,6 @@
 # Portfolio: Design
 
-**Status:** direction approved 2026-12-22. The visual identity (palette, type, how layers are drawn) is still to be chosen from mockups.
+**Status:** direction approved 2026-12-22. Dylan chose the Relief mockup as the visual identity the same day.
 
 ## Context
 
@@ -69,6 +69,18 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 - Effects are CSS first. GSAP is added only if a specific sequence needs it.
 - With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
 
+### Relief, the visual identity
+
+Dylan picked Relief from three mockups. The others were Plates (stacked colored acrylic) and Ground (a flat poster of color bands).
+
+- **Material:** the real terrain of Puget Sound, cut into layers like stacked paper. It is where Dylan is based and the first region Curiosity Engine loaded.
+- **Light:** evening. Water stays dark, and high ground catches the last of the sun.
+- **Opening:** the map from above. Scrolling sinks through the layers into the deepest water.
+- **Curiosity Engine:** real places go from scattered, to sorted, to connected on the map.
+- **Motion:** tied to the scroll position, so nothing plays by itself. One idea per screen, with plenty of space.
+- **Type:** Ysabeau, a light humanist sans.
+- **First paint and fallback:** a still image of the map. The live version takes over once it has loaded, and the still stays for reduced motion or no JavaScript.
+
 ### Projects
 
 | Project | Layers | Facts the copy is built on |
@@ -77,6 +89,7 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 | **SpiderThread** | page → parsed links → normalized URLs → crawl queue | In development. The HTTP fetch was first written by hand on sockets to learn how it works, then moved to Java's `HttpClient`. |
 | **Pothole app** | motion → vertical acceleration → saved event → sync | Team prototype. Captures sensor bursts, corrects them for the phone's position, and stores them offline until they sync. |
 | **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warning border. |
+| **Drone monitor** | telemetry → checks → anomalies → SQLite | Four-person course project that watches simulated drones for unsafe readings. Dylan built the detection system (seven checks behind one interface), the SQLite storage and the tests for both. |
 
 Dylan confirms every claim before it is published.
 
@@ -103,7 +116,7 @@ public/                    resume PDF, icons, self-hosted fonts
 
 - GitHub: https://github.com/DylanBrowne
 - LinkedIn: https://www.linkedin.com/in/dbrowne31/
-- Curiosity Engine, SpiderThread and the pothole app link to their public repositories. Tetris is shown with a recording, because its course repository isn't public.
+- Curiosity Engine, SpiderThread, the pothole app and the drone monitor (https://github.com/connereliuk-arch/tcss360_project_drone) link to their public repositories. Tetris is shown with a recording, because its course repository isn't public.
 
 ## Build order
 
@@ -124,5 +137,4 @@ public/                    resume PDF, icons, self-hosted fonts
 
 ## Left open
 
-- Palette, typefaces and how layers are drawn (build step 2).
 - Hosting. The output is static, so any static host will work (build step 6).

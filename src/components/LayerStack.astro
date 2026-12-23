@@ -1,0 +1,171 @@
+---
+/**
+ * Draws a project's layers as a block of real terrain, pulled apart into one piece per layer.
+ * The block is cut from the map around `near`, so every project looks different.
+ */
+import type { CollectionEntry } from "astro:content";
+import terrainJson from "../data/terrain.json";
+import { DEEP, LAYER_COLORS } from "../scripts/palette";
+import { clipRing, decodeRing, ringsToPathData, type Box, type Point, type TerrainData } from "../scripts/terrain";
+
+interface Props {
+  layers: CollectionEntry<"projects">["data"]["layers"];
+  near: string;
+  /** Used to keep SVG ids unique on the page. */
+  id: string;
+}
+
+const { layers, near, id } = Astro.props;
+const terrain = terrainJson as unknown as TerrainData;
+
+/** Width of the block in map units. */
+const SIZE = 210;
+const SCALE = 2;
+const TURN = -0.42;
+const SQUASH = 0.56;
+const THICKNESS = 4;
+/** Height between levels inside a piece, and between the pieces themselves. */
+const LEVEL_GAP = 11;
+const PIECE_GAP = 128;
+const MARGIN = 30;
+
+const place = terrain.places.find(([name]) => name === near);
+if (!place) throw new Error(`"${near}" isn't in src/data/places.json, so ${id} has no terrain to draw`);
+const box: Box = {
+  size: SIZE,
+  x: Math.min(terrain.width - SIZE, Math.max(0, place[1] - SIZE / 2)),
+  y: Math.min(terrain.height - SIZE, Math.max(0, place[2] - SIZE / 2)),
+};
+
+const signedArea = (ring: Point[]) =>
+  ring.reduce((sum, [x, y], i) => {
+    const [nx, ny] = ring[(i + 1) % ring.length]!;
+    return sum + x * ny - nx * y;
+  }, 0) / 2;
+
+const square: Point[] = [
+  [box.x, box.y],
+  [box.x + SIZE, box.y],
+  [box.x + SIZE, box.y + SIZE],
+  [box.x, box.y + SIZE],
+];
+const levels = [
+  { d: `M${square.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}Z`, shade: DEEP, lit: "#113248" },
+  ...terrain.layers.flatMap(({ rings }, i) => {
+    const pieces = rings.map((ring) => clipRing(decodeRing(ring), box)).filter((ring) => ring.length > 2);
+    const coverage = Math.abs(pieces.reduce((sum, ring) => sum + signedArea(ring), 0)) / SIZE ** 2;
+    return coverage > 0.02 ? [{ d: ringsToPathData(pieces), ...LAYER_COLORS[i]! }] : [];
+  }),
+];
+if (levels.length < layers.length) {
+  throw new Error(`The terrain near "${near}" has ${levels.length} levels, but ${id} has ${layers.length} layers`);
+}
+
+// Share the levels out evenly. The first layer of the project is the highest ground, on top.
+const pieces = layers.map((_, i) => {
+  const from = Math.round(((layers.length - 1 - i) * levels.length) / layers.length);
+  const to = Math.round(((layers.length - i) * levels.length) / layers.length);
+  return levels.slice(from, to).map((level, j) => ({ ...level, key: `${id}-${from + j}` }));
+});
+
+const [a, b, c, d] = [
+  Math.cos(TURN) * SCALE,
+  Math.sin(TURN) * SCALE * SQUASH,
+  -Math.sin(TURN) * SCALE,
+  Math.cos(TURN) * SCALE * SQUASH,
+];
+const corners = square.map(([x, y]) => [a * x + c * y, b * x + d * y] as const);
+const left = Math.min(...corners.map(([x]) => x));
+const top = Math.min(...corners.map(([, y]) => y));
+const width = Math.max(...corners.map(([x]) => x)) - left;
+const blockHeight = Math.max(...corners.map(([, y]) => y)) - top;
+const headroom = LEVEL_GAP * (pieces[0]!.length - 1);
+const height = headroom + blockHeight + PIECE_GAP * (pieces.length - 1) + THICKNESS + MARGIN;
+const at = (depth: number) =>
+  `matrix(${[a, b, c, d].map((n) => n.toFixed(4)).join(" ")} ${(-left).toFixed(2)} ${(headroom - top + depth).toFixed(2)})`;
+---
+
+<div class="stack">
+  <svg viewBox={`${-MARGIN} 0 ${(width + MARGIN * 2).toFixed(1)} ${height.toFixed(1)}`} aria-hidden="true">
+    <defs>
+      <filter id={`${id}-shadow`} x="-10%" y="-10%" width="120%" height="130%">
+        <feGaussianBlur stdDeviation="2.6"></feGaussianBlur>
+      </filter>
+      {
+        pieces.flat().map(({ key, d, shade, lit }) => (
+          <>
+            <path id={key} d={d} fill-rule="evenodd" />
+            <linearGradient id={`${key}-light`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color={shade} />
+              <stop offset=".5" stop-color={lit} />
+              <stop offset="1" stop-color={shade} />
+            </linearGradient>
+          </>
+        ))
+      }
+    </defs>
+    {
+      pieces
+        .map((piece, i) => (
+          <g transform={`translate(0 ${i * PIECE_GAP})`}>
+            {piece.map(({ key, shade }, j) => (
+              <g transform={`translate(0 ${-j * LEVEL_GAP})`}>
+                <use href={`#${key}`} transform={at(THICKNESS + 7)} fill="#020c14" fill-opacity=".5" filter={`url(#${id}-shadow)`} />
+                {Array.from({ length: THICKNESS }, (_, step) => (
+                  <use href={`#${key}`} transform={at(THICKNESS - step)} fill={`color-mix(in srgb, ${shade} 62%, #081b29)`} />
+                ))}
+                <use href={`#${key}`} transform={at(0)} fill={`url(#${key}-light)`} />
+              </g>
+            ))}
+          </g>
+        ))
+        .reverse()
+    }
+  </svg>
+  <ol>
+    {
+      layers.map(({ title, text }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .stack {
+    align-items: center;
+    display: grid;
+    gap: clamp(2rem, 6vw, 6rem);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  svg {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+
+  ol {
+    display: grid;
+    gap: clamp(2rem, 6vh, 4rem);
+    max-width: 28rem;
+  }
+
+  h3 {
+    font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  }
+
+  p {
+    color: var(--soft);
+    margin-top: 0.6rem;
+  }
+
+  @media (max-width: 760px) {
+    .stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

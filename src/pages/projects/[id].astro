@@ -1,0 +1,148 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import LayerStack from "../../components/LayerStack.astro";
+import ProjectLinks from "../../components/ProjectLinks.astro";
+import { profile } from "../../data/profile";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  next?: CollectionEntry<"projects">;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, status, period, team, role, tech, layers, near, image } = project.data;
+const { Content } = await render(project);
+const facts = [
+  ["Status", status],
+  ["When", period],
+  ["Team", team],
+  ["My role", role],
+  ["Built with", tech.join(", ")],
+];
+---
+
+<Base title={`${title} by ${profile.name}`} description={summary}>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <p>{summary}</p>
+      <ProjectLinks project={project} onProjectPage />
+    </header>
+    <dl>
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+    </dl>
+    {image && <Image src={image.src} alt={image.alt} widths={[640, 1100, 1600]} sizes="min(100vw, 72rem)" class="shot" />}
+    <section>
+      <h2>How it works</h2>
+      <LayerStack layers={layers} near={near} id={project.id} />
+    </section>
+    <div class="body"><Content /></div>
+  </article>
+  {
+    next && (
+      <p class="next">
+        <span>Next project</span>
+        <a href={`/projects/${next.id}/`}>{next.data.title}</a>
+      </p>
+    )
+  }
+</Base>
+
+<style>
+  article {
+    display: grid;
+    gap: clamp(4rem, 11vh, 7rem);
+    padding: clamp(8rem, 20vh, 12rem) var(--edge) 0;
+  }
+
+  h1 {
+    font-size: clamp(3.4rem, 9vw, 8rem);
+    font-weight: 350;
+    line-height: 1;
+    margin-left: -0.04em;
+  }
+
+  header p {
+    font-size: var(--text-large);
+    line-height: 1.35;
+    margin-top: 1.75rem;
+    max-width: 38rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 2rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+
+  dt {
+    color: var(--soft);
+  }
+
+  dd {
+    margin-top: 0.2rem;
+  }
+
+  .shot {
+    height: auto;
+    max-width: 100%;
+  }
+
+  section h2 {
+    font-size: var(--text-step);
+    margin-bottom: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .body {
+    max-width: 40rem;
+  }
+
+  .body :global(h2) {
+    font-size: var(--text-step);
+    margin-top: 5rem;
+  }
+
+  .body :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .body :global(h3) {
+    font-size: 1.75rem;
+    margin-top: 2.75rem;
+  }
+
+  .body :global(p) {
+    color: #cfdbe0;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-top: 1.1rem;
+  }
+
+  .next {
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--gap-section) var(--edge) 0;
+  }
+
+  .next span {
+    color: var(--soft);
+  }
+
+  .next a {
+    font: 400 var(--text-title) / 1.1 var(--font-display);
+    justify-self: start;
+    letter-spacing: -0.022em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+</style>

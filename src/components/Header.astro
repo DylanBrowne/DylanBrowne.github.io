@@ -1,0 +1,69 @@
+---
+import { profile } from "../data/profile";
+
+const home = Astro.url.pathname === "/";
+---
+
+<header class:list={{ over: home }}>
+  {!home && <a class="name" href="/">{profile.name}</a>}
+  <nav aria-label="Main">
+    <a href="/#projects">Projects</a>
+    {profile.resume && <a href={profile.resume}>Resume</a>}
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    align-items: baseline;
+    display: flex;
+    gap: 2rem;
+    inset: 0 0 auto;
+    padding: 1.25rem var(--edge) 2.25rem;
+    pointer-events: none;
+    position: fixed;
+    z-index: 10;
+  }
+
+  /* Keeps the menu readable over the opening scene. */
+  .over {
+    background: linear-gradient(rgb(8 27 41 / 0.76), rgb(8 27 41 / 0.68) 42%, transparent);
+    padding-bottom: 4rem;
+  }
+
+  a {
+    padding-block: 0.6rem;
+    pointer-events: auto;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-left: auto;
+  }
+
+  @media (max-width: 480px) {
+    header,
+    nav {
+      gap: 1rem;
+    }
+
+    header {
+      font-size: 1.0625rem;
+    }
+
+    .name {
+      font-size: 1.1875rem;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import MapStory from "../components/MapStory.astro";
+import Opening from "../components/Opening.astro";
+import ProjectSection from "../components/ProjectSection.astro";
+import { profile } from "../data/profile";
+import Base from "../layouts/Base.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title={`${profile.name}, software engineer`} description={profile.summary}>
+  <Opening latest={projects[0]!} />
+  <section id="projects" aria-label="Projects">
+    {projects.map((project) => (project.data.story === "map" ? <MapStory project={project} /> : <ProjectSection project={project} />))}
+  </section>
+</Base>
