@@ -3,6 +3,7 @@
  * Shared by the static diagram and the scroll scene, so it uses no browser APIs.
  */
 
+import { lerp, range } from "./motion.ts";
 import { obliqueView, spot, SQUASH, TURN } from "./oblique.ts";
 
 /** What a drone reports once a second. Position in meters, altitude in meters, speed in mph. */
@@ -114,6 +115,26 @@ export const CALM_FLIGHTS = [
 export const FLAGGED = TROUBLED_FLIGHT.flatMap((reading, second) =>
   second === 0 ? [] : findProblems(TROUBLED_FLIGHT[second - 1]!, reading).map((problem) => ({ ...problem, second, reading })),
 );
+
+/** Where in the scroll the drones take off, the first and last problems show, and the drones stop. */
+const PACE = { takeoff: 0.04, firstProblem: 0.33, lastProblem: 0.73, end: 0.77 };
+
+/** Scroll positions, each with the second of the flight it shows. Every problem gets an equal share of the scroll. */
+const STOPS = [
+  [PACE.takeoff, 0],
+  ...FLAGGED.map(({ second }, i) => [lerp(PACE.firstProblem, PACE.lastProblem, i / (FLAGGED.length - 1)), second + 0.6]),
+  [PACE.end, TROUBLED_FLIGHT.length - 1],
+] as [at: number, second: number][];
+
+/** How far into the flight a scroll position is, in seconds. The flight slows down at each problem, so its label can be read. */
+export function flightTime(progress: number) {
+  const next = STOPS.findIndex(([at]) => at > progress);
+  if (next === 0) return 0;
+  if (next < 0) return TROUBLED_FLIGHT.length - 1;
+  const [[from, start], [to, end]] = [STOPS[next - 1]!, STOPS[next]!];
+  const t = range(progress, from, to);
+  return lerp(start, end, t - (0.8 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI));
+}
 
 /** Size of the drawing, seen at an angle from above. */
 export const VIEW = { width: 1000, height: 660 };

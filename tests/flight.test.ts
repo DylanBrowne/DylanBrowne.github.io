@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AREA, CALM_FLIGHTS, findProblems, flightFrame, TROUBLED_FLIGHT, VIEW, type Reading } from "../src/scripts/flight.ts";
+import { AREA, CALM_FLIGHTS, findProblems, FLAGGED, flightFrame, flightTime, TROUBLED_FLIGHT, VIEW, type Reading } from "../src/scripts/flight.ts";
 
 const calm: Reading = { x: 100, y: 100, altitude: 80, speed: 40, heading: 10, battery: 50 };
 const checksFor = (change: Partial<Reading>, before: Partial<Reading> = {}) =>
@@ -54,6 +54,21 @@ test("every drone stays over the ground and inside the picture", () => {
       assert.ok(drone.x > 20 && drone.x < VIEW.width - 20 && drone.y > 15 && drone.y < VIEW.height, `leaves the picture at ${second}s`);
     });
   }
+});
+
+test("scrolling plays the whole flight, and never backwards", () => {
+  const times = Array.from({ length: 501 }, (_, i) => flightTime(i / 500));
+  assert.equal(times[0], 0);
+  assert.equal(times.at(-1), TROUBLED_FLIGHT.length - 1);
+  times.forEach((time, i) => assert.ok(i === 0 || time >= times[i - 1]!, `goes back at ${i / 500}`));
+});
+
+test("every problem's label is fully up for at least 4% of the scroll, long enough to read", () => {
+  FLAGGED.forEach(({ second, label }, i) => {
+    const [shown, fading] = [second + 0.4, (FLAGGED[i + 1]?.second ?? Infinity) - 1.6];
+    const steps = Array.from({ length: 5001 }, (_, step) => flightTime(step / 5000)).filter((time) => time >= shown && time <= fading);
+    assert.ok(steps.length / 5000 >= 0.04, `${label}: ${(steps.length / 50).toFixed(1)}%`);
+  });
 });
 
 test("a frame only draws the readings received so far", () => {

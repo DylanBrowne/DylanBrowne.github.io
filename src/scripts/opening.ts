@@ -54,7 +54,7 @@ export function startOpening(root: HTMLElement) {
 
   const drawMap = ({ width, height, shapes }: Terrain, progress: number) => {
     if (!context) return;
-    const dive = easeInOut(range(progress, 0.02, 0.74));
+    const dive = easeInOut(range(progress, 0.02, 0.8));
     const cover = Math.max(view.width / width, view.height / height) * 1.05;
     const camera = lerp(START_HEIGHT, 0.1, dive);
     const spread = lerp(0.1, 0.34, easeOut(range(progress, 0, 0.3)));
@@ -101,11 +101,11 @@ export function startOpening(root: HTMLElement) {
     },
     draw: (progress) => {
       if (terrain) drawMap(terrain, progress);
-      const shown = 1 - range(progress, 0.05, 0.2);
-      reveal(hero, shown, -90 * range(progress, 0.03, 0.22));
+      const shown = 1 - range(progress, 0.05, 0.27);
+      reveal(hero, shown, -90 * range(progress, 0.03, 0.29));
       hero.style.visibility = shown ? "" : "hidden"; // Its link can't be used once it has faded.
-      shade.style.opacity = String(1 - range(progress, 0.06, 0.28));
-      reveal(statement, range(progress, 0.7, 0.84), lerp(36, 0, easeOut(range(progress, 0.7, 0.86))));
+      shade.style.opacity = String(1 - range(progress, 0.06, 0.34));
+      reveal(statement, range(progress, 0.72, 0.88), lerp(36, 0, easeOut(range(progress, 0.72, 0.9))));
     },
   });
 

@@ -1,15 +1,23 @@
 import { captionsOf } from "./captions";
 import { layerFill, loadTerrain, type Terrain } from "./load-terrain";
-import { clamp, easeInOut, easeOut, lerp, range } from "./motion";
+import { clamp, easeInOut, easeOut, lerp, range, type Fade } from "./motion";
 import { LAYER_COLORS } from "./palette";
 import { addScene, fitCanvas, isLive, isWide } from "./scenes";
 
+const CAPTIONS: Fade[] = [
+  [-1, 0, 0.07, 0.11],
+  [0.11, 0.15, 0.34, 0.38],
+  [0.38, 0.42, 0.62, 0.66],
+  [0.7, 0.76, 2, 3],
+];
 const TURN = -0.2;
 const SQUASH = 0.62;
 const SLAB = 4;
 const INK = "#fff6ef";
 /** Size of the pre-drawn names: font size, row height and how many sit side by side. */
 const NAME = { size: 20, height: 28, columns: 4 };
+/** The pre-drawn dot that marks a place: its radius, and the side of the square around it. */
+const DOT = { radius: 4, side: 10 };
 
 interface Place {
   name: string;
@@ -48,7 +56,7 @@ function preparePlaces(terrain: Terrain): Place[] {
 export function startMapStory(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
   const context = canvas.getContext("2d");
-  const showCaption = captionsOf(root);
+  const showCaption = captionsOf(root, CAPTIONS);
   const font = getComputedStyle(document.body).fontFamily;
   let view = { width: 0, height: 0, density: 1 };
   let density = 1.75;
@@ -116,7 +124,7 @@ export function startMapStory(root: HTMLElement) {
   };
 
   /**
-   * Draws every name once onto a hidden sheet. While names turn upright they are moved as
+   * Draws every name, and one dot, once onto a hidden sheet. While names turn upright they are moved as
    * pictures, because turning 300 live labels makes the browser redraw every letter each frame.
    */
   const drawNames = () => {
@@ -128,7 +136,8 @@ export function startMapStory(root: HTMLElement) {
     const cell = Math.max(...widths);
     const d = view.density;
     sheet.width = Math.ceil(cell * NAME.columns * d);
-    sheet.height = Math.ceil(Math.ceil(places.length / NAME.columns) * NAME.height * d);
+    const dotY = Math.ceil(places.length / NAME.columns) * NAME.height;
+    sheet.height = Math.ceil((dotY + DOT.side) * d);
     pen.scale(d, d);
     pen.font = nameFont;
     pen.fillStyle = INK;
@@ -139,11 +148,14 @@ export function startMapStory(root: HTMLElement) {
       pen.fillText(name, x, y + NAME.height / 2);
       return { x: x * d, y: y * d, sheetWidth: widths[i]! * d, sheetHeight: NAME.height * d, width: widths[i]! };
     });
-    return { sheet, cells };
+    pen.beginPath();
+    pen.arc(DOT.side / 2, dotY + DOT.side / 2, DOT.radius, 0, Math.PI * 2);
+    pen.fill();
+    return { sheet, cells, dotY: dotY * d, dotSide: DOT.side * d };
   };
 
   const drawMap = (loaded: Terrain, progress: number) => {
-    const rise = range(progress, 0.66, 0.86);
+    const rise = range(progress, 0.61, 0.8);
     if (!context || rise <= 0) return;
     while (slabs.length < loaded.shapes.length) cutNextSlab(loaded);
     slabs.forEach((slab, i) => {
@@ -162,11 +174,11 @@ export function startMapStory(root: HTMLElement) {
     const listLeft = wide ? width * 0.45 : 24;
     const columnWidth = (width - listLeft - (wide ? 40 : 8)) / columns;
     const rowHeight = wide ? 34 : 27;
-    const listTop = height * (wide ? 0.08 : 0.44) + rowHeight - range(progress, 0.36, 0.74) * rowHeight * 26;
-    const arrive = easeOut(range(progress, 0.05, 0.2));
+    const listTop = height * (wide ? 0.08 : 0.44) + rowHeight - range(progress, 0.36, 0.72) * rowHeight * 26;
+    const arrive = easeOut(range(progress, 0.02, 0.14));
     return places.map((place) => {
-      const sorted = easeInOut(clamp(range(progress, 0.33, 0.48) * 1.5 - place.delay));
-      const mapped = easeInOut(clamp(range(progress, 0.64, 0.86) * 1.5 - place.delay));
+      const sorted = easeInOut(clamp(range(progress, 0.34, 0.5) * 1.5 - place.delay));
+      const mapped = easeInOut(clamp(range(progress, 0.59, 0.8) * 1.5 - place.delay));
       const drift = (0.5 - progress) * (0.4 + place.near * 1.5) * height * 0.9;
       const scatterX = wide ? width * (0.42 + place.scatterX * 0.62) : width * (place.scatterX * 1.1 - 0.05);
       const scatterY =
@@ -190,11 +202,11 @@ export function startMapStory(root: HTMLElement) {
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(view.density, 0, 0, view.density, 0, 0);
     // Cut the layers one at a time, spread out before the map appears, so scrolling never waits for all of them.
-    if (slabs.length < terrain.shapes.length && progress > 0.2 + slabs.length * 0.05) cutNextSlab(terrain);
+    if (slabs.length < terrain.shapes.length && progress > 0.12 + slabs.length * 0.06) cutNextSlab(terrain);
     drawMap(terrain, progress);
 
     const spots = positionPlaces(progress);
-    const linking = range(progress, 0.82, 0.97);
+    const linking = range(progress, 0.77, 0.93);
     if (linking > 0) {
       context.lineWidth = 1.1;
       context.strokeStyle = INK;
@@ -242,9 +254,9 @@ export function startMapStory(root: HTMLElement) {
       }
       const radius = lerp(lerp(1.4 + place.near * 1.6, 2.6, sorted), wide ? 2.5 : 1.8, mapped);
       context.globalAlpha = lerp(arrive * clear * lerp(0.35 + place.near * 0.5, 0.95, sorted), 1, mapped);
-      context.beginPath();
-      context.arc(x, y, radius, 0, Math.PI * 2);
-      context.fill();
+      // One shared picture: with 300 dots drawn as new shapes each frame, Firefox stops using the graphics card.
+      const side = (radius / DOT.radius) * DOT.side;
+      context.drawImage(names.sheet, 0, names.dotY, names.dotSide, names.dotSide, x - side / 2, y - side / 2, side, side);
     }
     context.globalAlpha = 1;
   };

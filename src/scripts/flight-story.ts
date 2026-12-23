@@ -1,17 +1,23 @@
 import { captionsOf } from "./captions";
-import { CALM_FLIGHTS, FLAGGED, flightFrame, toView, TROUBLED_FLIGHT, VIEW } from "./flight";
-import { clamp, easeInOut, easeOut, fadeBetween, lerp, range } from "./motion";
+import { CALM_FLIGHTS, FLAGGED, flightFrame, flightTime, toView, TROUBLED_FLIGHT, VIEW } from "./flight";
+import { clamp, easeInOut, easeOut, fadeBetween, lerp, range, type Fade } from "./motion";
 import { addScene, isLive } from "./scenes";
 
-/** The part of the scroll during which the drones fly, and then the failed readings move to the list. */
-const FLYING = [0.09, 0.67] as const;
-const FILING = [0.7, 0.86] as const;
+/** The checks get the longest caption, because seven problems show up during it. The flight's own pace is in flight.ts. */
+const CAPTIONS: Fade[] = [
+  [-1, 0, 0.06, 0.09],
+  [0.09, 0.13, 0.26, 0.3],
+  [0.3, 0.34, 0.74, 0.77],
+  [0.78, 0.83, 2, 3],
+];
+/** The part of the scroll during which the failed readings move to the list. */
+const FILING = [0.77, 0.92] as const;
 const LAST = TROUBLED_FLIGHT.length - 1;
 
 /** Drones report as they fly. Readings that fail a check light up, then collect in a list. */
 export function startFlightStory(root: HTMLElement) {
   if (!isLive()) return; // The finished picture is already on the page.
-  const showCaption = captionsOf(root);
+  const showCaption = captionsOf(root, CAPTIONS);
   const picture = root.querySelector<HTMLElement>("[data-flight]")!;
   const svg = picture.querySelector("svg")!;
   const readout = picture.querySelector<HTMLElement>("[data-readout]")!;
@@ -49,7 +55,7 @@ export function startFlightStory(root: HTMLElement) {
 
   const draw = (progress: number) => {
     showCaption(progress);
-    const time = range(progress, ...FLYING) * LAST;
+    const time = flightTime(progress);
     const filing = range(progress, ...FILING);
 
     for (const { flight, group, parts, body, ground } of drones) {
@@ -66,7 +72,7 @@ export function startFlightStory(root: HTMLElement) {
     readout.textContent = `${now.altitude.toFixed(0)} m high\n${now.speed.toFixed(0)} mph\n${now.battery.toFixed(0)}% battery`;
     const [readoutX, readoutY] = above(drone.x, drone.y, readoutSize.width, readoutSize.height);
     readout.style.transform = `translate(${(readoutX + 10).toFixed(1)}px, ${readoutY.toFixed(1)}px)`;
-    readout.style.opacity = fadeBetween(progress, [0.11, 0.15, 0.31, 0.35]).toFixed(3);
+    readout.style.opacity = fadeBetween(progress, [0.08, 0.12, 0.26, 0.3]).toFixed(3);
 
     FLAGGED.forEach(({ second, reading }, i) => {
       const ring = rings[i]!;

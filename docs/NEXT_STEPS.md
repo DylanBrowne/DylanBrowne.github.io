@@ -21,12 +21,12 @@ What's left to do, most useful first. When something is finished, remove it here
 ## Quality
 
 - [ ] **Test in Safari on a computer, and with a screen reader.** Neither has been tried.
-- [ ] **Watch the home page's speed score.** It's at 95–96, and the goal is 95 or higher, so there's little room for heavier pages.
+- [ ] **Watch the home page's speed score.** It's at 95–96, and the goal is 95 or higher, so there's little room for heavier pages. Measure it again now that the animations are shorter.
 - [ ] **Watch for the pause** in the opening listed in [STATUS.md](STATUS.md). Look into it only if it comes back.
 
 ## Decide
 
-- [ ] **Screenshots.** Projects can have an image in their content file, but no page shows it yet. Either show screenshots or remove the field.
+- [ ] **Screenshots.** A project's page shows an image if its content file has one, but no project does yet. Either add screenshots or remove the field.
 - [ ] **Cursor lighting.** The design planned a subtle light that follows the cursor. It was never built, and the site works well without it. Build it or drop it from the design.
 - [ ] **A custom address**, such as `dylanbrowne.dev`. Optional, and it costs a yearly fee.
 
