@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { crawl, SITE } from "../src/scripts/crawl.ts";
 import { passProgress } from "../src/scripts/motion.ts";
 import { BURST, joltAt, POTHOLE, ROAD_LENGTH, TRIGGER } from "../src/scripts/road.ts";
-import { BOARD, buildStack, heightOf, stateFor } from "../src/scripts/stack.ts";
+import { BOARD, buildStack, heightOf, HEIGHTS, stateFor } from "../src/scripts/stack.ts";
 
 test("the crawler visits every page once, nearest pages first", () => {
   const { order } = crawl(SITE, "home");
@@ -32,7 +32,8 @@ test("warnings start at the same heights as in the game", () => {
 });
 
 test("a stack is made of whole pieces that fit the board without overlapping", () => {
-  for (const target of [7, 13, 18]) {
+  assert.deepEqual(HEIGHTS.map(stateFor), ["Normal", "Worry", "Panic"]);
+  for (const target of HEIGHTS) {
     const pieces = buildStack(target);
     const cells = pieces.flatMap(({ cells }) => cells);
     assert.ok(pieces.every(({ cells }) => cells.length === 4));

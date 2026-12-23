@@ -12,7 +12,7 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 ---
 
 <Base title={`${profile.name}, software engineer`} description={profile.summary}>
-  <Opening latest={projects[0]!} />
+  <Opening current={projects.find(({ data }) => data.status === "In development")} />
   <section id="projects" aria-label="Projects">
     {
       projects.map((project) => {

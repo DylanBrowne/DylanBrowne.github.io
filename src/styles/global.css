@@ -145,8 +145,8 @@ ol {
 }
 
 /*
- * Scroll scenes. The plain layout is the default, and `live` is added only when
- * scripts run and the visitor hasn't asked for reduced motion.
+ * Scroll scenes. The plain layout is the default. Base.astro adds `live` when scripts run,
+ * there is room, and the visitor hasn't asked for reduced motion.
  */
 .stage {
   overflow: hidden;

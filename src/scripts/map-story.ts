@@ -2,9 +2,8 @@ import { captionsOf } from "./captions";
 import { layerFill, loadTerrain, type Terrain } from "./load-terrain";
 import { clamp, easeInOut, easeOut, lerp, range } from "./motion";
 import { LAYER_COLORS } from "./palette";
-import { addScene, fitCanvas, isLive } from "./scenes";
+import { addScene, fitCanvas, isLive, isWide } from "./scenes";
 
-const WIDE = 760;
 const TURN = -0.2;
 const SQUASH = 0.62;
 const SLAB = 4;
@@ -69,7 +68,7 @@ export function startMapStory(root: HTMLElement) {
   ];
 
   const placeMap = ({ width, height }: Terrain) => {
-    wide = view.width > WIDE;
+    wide = isWide();
     const live = isLive();
     map = { ...map, x: 0, y: 0, scale: (view.width * (wide ? 0.62 : 1.75)) / width, gap: wide ? 13 : 9 };
     const [middleX, middleY] = onMap(width * (wide ? 0.5 : 0.53), height * 0.5, 3);
@@ -254,7 +253,7 @@ export function startMapStory(root: HTMLElement) {
   const resize = () => {
     view = fitCanvas(canvas, density);
     // A phone's address bar triggers resizes that don't change the canvas. Keep the cut layers then.
-    const size = `${canvas.width}x${canvas.height}`;
+    const size = `${view.width}x${view.height} at ${view.density}`;
     if (!terrain || size === placedFor) return;
     placedFor = size;
     placeMap(terrain);
@@ -286,6 +285,9 @@ export function startMapStory(root: HTMLElement) {
       names = drawNames();
       redraw();
     },
-    (error: unknown) => console.warn(error), // The captions still tell the story.
+    (error: unknown) => {
+      console.warn(error); // The captions still tell the story.
+      if (!isLive()) canvas.remove();
+    },
   );
 }

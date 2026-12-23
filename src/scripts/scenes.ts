@@ -1,4 +1,4 @@
-import { lerp, sceneProgress } from "./motion";
+import { lerp, sceneProgress } from "./motion.ts";
 
 export interface Scene {
   element: HTMLElement;
@@ -14,26 +14,50 @@ export interface Scene {
 
 /** How quickly a scene catches up with the scrollbar, per frame. */
 const FOLLOW = 0.18;
-const SLOW_FRAME_MS = 30;
+/** Above the 33 ms of a phone that limits itself to 30 frames a second to save power. */
+const SLOW_FRAME_MS = 40;
 const SAMPLE = 40;
 
 export const isLive = () => document.documentElement.classList.contains("live");
+
+/** Matches the width at which the styles switch to the phone layout. */
+export const isWide = () => !matchMedia("(max-width: 760px)").matches;
+
+/**
+ * Starts a scene on every matching element. It waits until all scripts have had their turn, because
+ * Base.astro switches to the static layout if one of them didn't arrive.
+ */
+export function startScenes(selector: string, start: (root: HTMLElement) => void) {
+  document.querySelectorAll<HTMLElement>(selector).forEach((root) => {
+    root.dataset.loaded = "";
+    document.addEventListener("DOMContentLoaded", () => start(root));
+  });
+}
 
 const running: { scene: Scene; now: number | null; dirty: boolean }[] = [];
 let frame = 0;
 let previous = 0;
 let samples: number[] = [];
+let simplified = false;
 
-function watchSpeed(time: number) {
-  if (previous) samples.push(time - previous);
-  previous = time;
+/** If frames keep taking too long, asks every scene to draw less from then on. */
+function watchSpeed(gap: number) {
+  if (simplified) return;
+  samples.push(gap);
   if (samples.length < SAMPLE) return;
   const middle = samples.sort((a, b) => a - b)[SAMPLE >> 1]!;
   samples = [];
-  if (middle > SLOW_FRAME_MS) running.forEach(({ scene }) => scene.simplify?.());
+  if (middle <= SLOW_FRAME_MS) return;
+  simplified = true;
+  running.forEach((entry) => {
+    entry.scene.simplify?.();
+    entry.dirty = true;
+  });
 }
 
 function tick(time: number) {
+  if (previous) watchSpeed(time - previous);
+  previous = time;
   let moving = false;
   for (const entry of running) {
     const box = entry.scene.element.getBoundingClientRect();
@@ -49,7 +73,6 @@ function tick(time: number) {
     if (progress !== goal) moving = true;
   }
   if (moving) {
-    watchSpeed(time);
     frame = requestAnimationFrame(tick);
   } else {
     frame = 0;
@@ -102,9 +125,8 @@ export function fitCanvas(canvas: HTMLCanvasElement, maxDensity: number) {
   return { width, height, density };
 }
 
-/** Sets opacity and vertical shift, hiding fully faded elements from the pointer and keyboard. */
+/** Sets opacity and vertical shift. Faded text stays available to screen readers, which don't follow the scroll. */
 export function reveal(element: HTMLElement, opacity: number, shift = 0) {
   element.style.opacity = opacity.toFixed(3);
   element.style.transform = shift ? `translate3d(0, ${shift.toFixed(1)}px, 0)` : "";
-  element.style.visibility = opacity < 0.01 ? "hidden" : "";
 }

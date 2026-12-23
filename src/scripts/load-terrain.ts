@@ -11,20 +11,23 @@ let loading: Promise<Terrain> | undefined;
 
 /** Downloads the map once, however many scenes ask for it. */
 export function loadTerrain(): Promise<Terrain> {
-  loading ??= fetch(terrainUrl)
-    .then((response) => {
-      if (!response.ok) throw new Error(`Map data failed to load: HTTP ${response.status}`);
-      return response.json() as Promise<TerrainData>;
-    })
-    .then((data) => ({
-      ...data,
-      shapes: data.layers.map(({ rings }) => {
-        const shape = new Path2D();
-        rings.forEach((ring) => traceRing(decodeRing(ring), shape));
-        return shape;
-      }),
-    }));
+  loading ??= prepareTerrain();
   return loading;
+}
+
+async function prepareTerrain(): Promise<Terrain> {
+  const response = await fetch(terrainUrl);
+  if (!response.ok) throw new Error(`Map data failed to load: HTTP ${response.status}`);
+  const data = (await response.json()) as TerrainData;
+  const shapes: Path2D[] = [];
+  for (const { rings } of data.layers) {
+    const shape = new Path2D();
+    rings.forEach((ring) => traceRing(decodeRing(ring), shape));
+    shapes.push(shape);
+    // Let the browser respond to scrolling and taps before the next layer.
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  return { ...data, shapes };
 }
 
 /** Light falls across the middle of each layer. */

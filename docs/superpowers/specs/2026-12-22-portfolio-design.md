@@ -68,7 +68,7 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 - Each project's picture comes from its own subject: Curiosity Engine uses the map, Drone Monitor a flight, SpiderThread linked pages, the pothole app a road, and Tetris its board. Terrain appears only where the project is about places. Paper, light and scrolling style tie them together.
 - Curiosity Engine and Drone Monitor fill the screen and share one `Story` component. The other three are smaller: `PictureSteps` puts the picture beside the steps, and it draws itself as it scrolls into view. A project without a picture shows its steps as text, so adding a project still takes only a content file.
 - Effects are CSS first. GSAP is added only if a specific sequence needs it.
-- With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
+- With reduced motion, without scripts, or on screens too short for a picture and its caption together (including high zoom), visitors get the finished static composition with all content visible.
 
 ### Relief, the visual identity
 
@@ -103,11 +103,13 @@ src/
   data/profile.ts          name, focus, links, about text
   layouts/Base.astro
   pages/index.astro
-  pages/projects/[slug].astro
-  components/              Opening, Story (MapStory, FlightStory), ProjectSection, About, Footer
-  styles/tokens.css        color, type, spacing, depth, motion
-  styles/global.css
-public/                    resume PDF, icons, self-hosted fonts
+  pages/projects/[id].astro
+  pages/404.astro
+  components/              Opening, Story (MapStory, FlightStory), ProjectSection, About, Footer;
+                           pictures/ holds the smaller project pictures
+  scripts/                 scroll scenes, and the rules behind each picture
+  styles/global.css        color, type and spacing tokens, shared styles
+public/                    resume PDF, icon, link preview image
 ```
 
 **Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional picture (which one to use), optional repo and demo links, optional image with required alt text.
@@ -117,7 +119,7 @@ public/                    resume PDF, icons, self-hosted fonts
 
 - GitHub: https://github.com/DylanBrowne
 - LinkedIn: https://www.linkedin.com/in/dbrowne31/
-- Curiosity Engine, SpiderThread, the pothole app and the drone monitor (https://github.com/connereliuk-arch/tcss360_project_drone) link to their public repositories. Tetris is shown with a recording, because its course repository isn't public.
+- Curiosity Engine, SpiderThread, the pothole app and the drone monitor (https://github.com/connereliuk-arch/tcss360_project_drone) link to their public repositories. Tetris isn't linked, because its course repository isn't public. A recording will be added.
 
 ## Build order
 
@@ -136,6 +138,6 @@ public/                    resume PDF, icons, self-hosted fonts
 - Text over textured layers meets WCAG AA contrast.
 - Lighthouse mobile scores of 95 or higher for performance and accessibility.
 
-## Left open
+## Hosting
 
-- Hosting. The output is static, so any static host will work (build step 6).
+GitHub Pages, at https://dylanbrowne.github.io. Every push to `main` is checked, built and published by `.github/workflows/deploy.yml`. Links start at the site's root, so it has to be served from a root address and not a subfolder.

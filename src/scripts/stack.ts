@@ -2,6 +2,9 @@
 
 export const BOARD = { columns: 10, rows: 20 };
 
+/** The heights of the three boards on the page: one for each state. */
+export const HEIGHTS = [8, 13, 18];
+
 type Cell = [column: number, row: number];
 
 export interface Piece {

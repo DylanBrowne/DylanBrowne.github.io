@@ -4,6 +4,7 @@
  * This is the finished picture. flight-story.ts replays it as the visitor scrolls.
  */
 import { AREA, CALM_FLIGHTS, FLAGGED, flightFrame, toView, TROUBLED_FLIGHT, VIEW } from "../scripts/flight";
+import { polygon, polyline } from "../scripts/oblique";
 import { LAYER_COLORS } from "../scripts/palette";
 import PaperSheet from "./PaperSheet.astro";
 
@@ -11,16 +12,11 @@ const end = TROUBLED_FLIGHT.length - 1;
 const flights = [...CALM_FLIGHTS.map((flight) => ({ flight, troubled: false })), { flight: TROUBLED_FLIGHT, troubled: true }];
 
 const EDGE = 26;
-const outline = (grow: number) =>
-  [[-grow, -grow], [AREA.width + grow, -grow], [AREA.width + grow, AREA.depth + grow], [-grow, AREA.depth + grow]]
-    .map(([x, y]) => toView(x!, y!, 0).map((n) => n.toFixed(1)).join(" "))
-    .join("L");
-const sheet = `M${outline(EDGE)}Z`;
-const straight = (x1: number, y1: number, x2: number, y2: number) =>
-  `M${toView(x1, y1, 0).map((n) => n.toFixed(1)).join(" ")}L${toView(x2, y2, 0).map((n) => n.toFixed(1)).join(" ")}`;
+const [right, near] = [AREA.width + EDGE, AREA.depth + EDGE];
+const sheet = polygon([toView(-EDGE, -EDGE), toView(right, -EDGE), toView(right, near), toView(-EDGE, near)]);
 let grid = "";
-for (let x = 0; x <= AREA.width; x += 76) grid += straight(x, 0, x, AREA.depth);
-for (let y = 0; y <= AREA.depth; y += 76.6) grid += straight(0, y, AREA.width, y);
+for (let x = 0; x <= AREA.width; x += 76) grid += polyline([toView(x, 0), toView(x, AREA.depth)]);
+for (let y = 0; y <= AREA.depth; y += 76.6) grid += polyline([toView(0, y), toView(AREA.width, y)]);
 const clock = (second: number) => `0:${String(second).padStart(2, "0")}`;
 ---
 

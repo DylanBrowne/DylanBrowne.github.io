@@ -1,0 +1,30 @@
+---
+/** What to remember about a project, and where to go next. Closes its section on the home page. */
+import type { CollectionEntry } from "astro:content";
+import ProjectLinks from "./ProjectLinks.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+---
+
+<div>
+  {project.data.highlights.map((highlight) => <p>{highlight}</p>)}
+  <ProjectLinks project={project} />
+</div>
+
+<style>
+  div {
+    font-family: var(--font-display);
+    font-size: var(--text-large);
+    line-height: 1.35;
+    max-width: 42rem;
+  }
+
+  p + p {
+    color: var(--soft);
+    margin-top: 1.25rem;
+  }
+</style>

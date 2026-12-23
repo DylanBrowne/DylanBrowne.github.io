@@ -3,7 +3,7 @@
  * Shared by the static diagram and the scroll scene, so it uses no browser APIs.
  */
 
-import { obliqueView, SQUASH, TURN } from "./oblique.ts";
+import { obliqueView, spot, SQUASH, TURN } from "./oblique.ts";
 
 /** What a drone reports once a second. Position in meters, altitude in meters, speed in mph. */
 export interface Reading {
@@ -120,7 +120,6 @@ export const VIEW = { width: 1000, height: 660 };
 /** Height is stretched so that climbs and drops are easy to see. */
 export const toView = obliqueView({ area: AREA, center: [VIEW.width / 2, 444], scale: 1.1, lift: 2.5 });
 
-const at = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 const isJump = (from: Reading, to: Reading) => findProblems(from, to).some(({ check }) => check === "jump");
 
 const ARM = 22;
@@ -135,7 +134,7 @@ function droneShape(heading: number): string {
       const x = Math.cos(a) * ARM;
       const y = Math.sin(a) * ARM * SQUASH;
       const arc = `a${ROTOR} ${(ROTOR * SQUASH).toFixed(1)} 0 1 0`;
-      return `M0 0L${at(x, y)}M${at(x - ROTOR, y)}${arc} ${ROTOR * 2} 0${arc} ${-ROTOR * 2} 0`;
+      return `M0 0L${spot([x, y])}M${spot([x - ROTOR, y])}${arc} ${ROTOR * 2} 0${arc} ${-ROTOR * 2} 0`;
     })
     .join("");
 }
@@ -165,15 +164,15 @@ export function flightFrame(flight: Reading[], time: number) {
   const wall = { lit: "", dim: "", dark: "" };
   const seen = [...flight.slice(0, second + 1), now];
   seen.forEach((reading, i) => {
-    const point = at(...toView(reading.x, reading.y, reading.altitude));
-    const ground = at(...toView(reading.x, reading.y, 0));
+    const point = spot(toView(reading.x, reading.y, reading.altitude));
+    const ground = spot(toView(reading.x, reading.y, 0));
     const jumped = i > 0 && isJump(seen[i - 1]!, reading);
     if (jumped) gap = line.slice(Math.max(line.lastIndexOf("L"), line.lastIndexOf("M"))).replace("L", "M") + `L${point}`;
     line += (i === 0 || jumped ? "M" : "L") + point;
     shadow += (i === 0 || jumped ? "M" : "L") + ground;
     if (i > 0 && !jumped) {
       const previous = seen[i - 1]!;
-      const [startTop, startGround] = [at(...toView(previous.x, previous.y, previous.altitude)), at(...toView(previous.x, previous.y, 0))];
+      const [startTop, startGround] = [spot(toView(previous.x, previous.y, previous.altitude)), spot(toView(previous.x, previous.y, 0))];
       wall[lightOn(previous, reading)] += `M${startTop}L${point}L${ground}L${startGround}Z`;
     }
     if (i <= second) beads += `M${point}h0`;

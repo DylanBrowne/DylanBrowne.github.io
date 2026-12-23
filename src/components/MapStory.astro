@@ -15,7 +15,8 @@ const { project } = Astro.props;
 
 <script>
   import { startMapStory } from "../scripts/map-story";
-  document.querySelectorAll<HTMLElement>('[data-story="map"]').forEach(startMapStory);
+  import { startScenes } from "../scripts/scenes";
+  startScenes('[data-story="map"]', startMapStory);
 </script>
 
 <style>
@@ -32,9 +33,8 @@ const { project } = Astro.props;
     width: 100%;
   }
 
-  @media (scripting: none) {
-    canvas {
-      display: none;
-    }
+  /* Nothing will be drawn if the script didn't arrive. */
+  :global([data-story]:not([data-loaded])) canvas {
+    display: none;
   }
 </style>

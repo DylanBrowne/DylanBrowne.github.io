@@ -27,7 +27,8 @@ const { picture, layers } = project.data;
 
 <script>
   import { startPicture } from "../scripts/picture";
-  document.querySelectorAll<HTMLElement>("[data-picture]").forEach(startPicture);
+  import { startScenes } from "../scripts/scenes";
+  startScenes("[data-picture]", startPicture);
 </script>
 
 <style>

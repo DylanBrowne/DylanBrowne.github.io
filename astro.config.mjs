@@ -9,6 +9,7 @@ const ysabeau = {
 };
 
 export default defineConfig({
+  site: "https://dylanbrowne.github.io",
   fonts: [
     { ...ysabeau, name: "Ysabeau", cssVariable: "--font-display" },
     { ...ysabeau, name: "Ysabeau Office", cssVariable: "--font-text" },

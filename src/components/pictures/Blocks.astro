@@ -1,7 +1,7 @@
 ---
 /** Tetris: the same board at three heights, with the project's own warnings. */
 import { LAYER_COLORS } from "../../scripts/palette";
-import { BOARD, buildStack, heightOf, LIMITS, stateFor } from "../../scripts/stack";
+import { BOARD, buildStack, heightOf, HEIGHTS, LIMITS, stateFor } from "../../scripts/stack";
 
 const CELL = 23;
 const GAP = 78;
@@ -14,7 +14,7 @@ const VIEW = { width: width * 3 + GAP * 2 + 60, height: height + 116 };
 const PIECES = ["#4f93a8", "#f7e1d4", "#8fb0a2", "#d99a7c", "#5a7d74", "#e6c3a8", "#2f7189"];
 const BORDERS = { Normal: "#5d7f8d", Worry: "#f2cf6b", Panic: "#f0785a" };
 
-const boards = [8, 13, 18].map((target, i) => {
+const boards = HEIGHTS.map((target, i) => {
   const pieces = buildStack(target);
   const state = stateFor(heightOf(pieces));
   const left = 30 + i * (width + GAP);

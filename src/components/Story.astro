@@ -1,7 +1,7 @@
 ---
 /** A project told while scrolling: captions on one side, and a picture (the slot) that changes with them. */
 import type { CollectionEntry } from "astro:content";
-import ProjectLinks from "./ProjectLinks.astro";
+import Highlights from "./Highlights.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -12,13 +12,12 @@ interface Props {
 }
 
 const { project, name, length } = Astro.props;
-const { title, summary, layers, highlights } = project.data;
+const { title, summary, layers } = project.data;
 ---
 
 <article id={project.id}>
   <div class="scene" data-story={name} style={`--scene-length: ${length}`}>
     <div class="stage">
-      <div class="picture"><slot /></div>
       <div class="captions">
         <div data-caption>
           <h2>{title}</h2>
@@ -33,11 +32,11 @@ const { title, summary, layers, highlights } = project.data;
           ))
         }
       </div>
+      <div class="picture"><slot /></div>
     </div>
   </div>
   <div class="after">
-    {highlights.map((highlight) => <p>{highlight}</p>)}
-    <ProjectLinks project={project} />
+    <Highlights project={project} />
   </div>
 </article>
 
@@ -62,11 +61,12 @@ const { title, summary, layers, highlights } = project.data;
   [data-caption]:first-child {
     grid-column: 1 / -1;
     max-width: 34rem;
-    order: -1;
+    order: -2;
   }
 
   .picture {
     grid-column: 1 / -1;
+    order: -1;
   }
 
   :global(.live) .stage {
@@ -99,6 +99,7 @@ const { title, summary, layers, highlights } = project.data;
     position: absolute;
     top: 50%;
     width: min(26rem, 31vw);
+    z-index: 1;
   }
 
   :global(.live) [data-caption] {
@@ -114,19 +115,7 @@ const { title, summary, layers, highlights } = project.data;
   }
 
   .after {
-    font-family: var(--font-display);
-    font-size: var(--text-large);
-    line-height: 1.35;
     padding: var(--gap-section) var(--edge) 0;
-  }
-
-  .after p {
-    max-width: 40rem;
-  }
-
-  .after p + p {
-    color: var(--soft);
-    margin-top: 1.25rem;
   }
 
   @media (max-width: 760px) {

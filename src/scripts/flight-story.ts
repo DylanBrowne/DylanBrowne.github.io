@@ -86,5 +86,10 @@ export function startFlightStory(root: HTMLElement) {
     });
   };
 
-  addScene({ element: root, resize, draw });
+  const redraw = addScene({ element: root, resize, draw });
+  // The list changes size once its font arrives.
+  document.fonts.ready.then(() => {
+    resize();
+    redraw();
+  });
 }

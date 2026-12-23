@@ -1,7 +1,7 @@
 import { fadeBetween, range, type Fade } from "./motion";
 import { reveal } from "./scenes";
 
-/** When each caption of a story is on screen: the title, then one per layer of the project. */
+/** When each caption of a story is on screen: the title, then the three layers every pictured project has. */
 const FADES: Fade[] = [
   [-1, 0, 0.1, 0.14],
   [0.15, 0.19, 0.31, 0.35],

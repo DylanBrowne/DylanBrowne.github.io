@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { contours } from "d3-contour";
 import sharp from "sharp";
 import { DEEP, LAYER_COLORS } from "../src/scripts/palette.ts";
-import { contains, decodeRing, DIVE_TARGET, encodeRing, ringsToPathData, type Point, type TerrainData } from "../src/scripts/terrain.ts";
+import { contains, decodeRing, DIVE_TARGET, encodeRing, ringArea, ringsToPathData, type Point, type TerrainData } from "../src/scripts/terrain.ts";
 
 const AREA = { west: -123.75, south: 46.95, east: -121.35, north: 47.85 };
 const ZOOM = 9;
@@ -90,12 +90,6 @@ function blur(source: Float64Array, radius: number): Float64Array {
   return current;
 }
 
-const ringArea = (ring: Point[]) =>
-  Math.abs(ring.reduce((sum, [x, y], i) => {
-    const [nx, ny] = ring[(i + 1) % ring.length]!;
-    return sum + x * ny - nx * y;
-  }, 0) / 2);
-
 /** Ramer-Douglas-Peucker: drops points that barely change the outline. */
 function simplify(points: Point[], tolerance: number): Point[] {
   if (points.length < 3) return points;
@@ -121,7 +115,7 @@ const outlines = LEVELS.map((level) => {
   return shape!.coordinates
     .flat()
     .map((ring) => simplify(ring as Point[], SIMPLIFY).slice(0, -1))
-    .filter((ring) => ring.length > 3 && ringArea(ring) >= MIN_RING_AREA);
+    .filter((ring) => ring.length > 3 && Math.abs(ringArea(ring)) >= MIN_RING_AREA);
 });
 
 const source = JSON.parse(readFileSync("src/data/places.json", "utf8")) as [name: string, lon: number, lat: number][];

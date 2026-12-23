@@ -89,6 +89,13 @@ export function ringsToPathData(rings: Point[][]): string {
   return d;
 }
 
+/** Area inside a ring. Holes run the other way around, so theirs is negative. */
+export const ringArea = (ring: Point[]) =>
+  ring.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = ring[(i + 1) % ring.length]!;
+    return sum + x * nextY - nextX * y;
+  }, 0) / 2;
+
 /** Even-odd test, matching how the layers are filled. */
 export function contains(rings: Point[][], [x, y]: Point): boolean {
   let inside = false;

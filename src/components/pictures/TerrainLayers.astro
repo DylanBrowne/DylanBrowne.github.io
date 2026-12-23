@@ -5,7 +5,7 @@
  */
 import terrainJson from "../../data/terrain.json";
 import { DEEP, LAYER_COLORS } from "../../scripts/palette";
-import { clipRing, decodeRing, ringsToPathData, type Box, type Point, type TerrainData } from "../../scripts/terrain";
+import { clipRing, decodeRing, ringArea, ringsToPathData, type Box, type Point, type TerrainData } from "../../scripts/terrain";
 
 interface Props {
   /** How many pieces to pull the block into. */
@@ -37,12 +37,6 @@ const box: Box = {
   y: Math.min(terrain.height - SIZE, Math.max(0, place[2] - SIZE / 2)),
 };
 
-const signedArea = (ring: Point[]) =>
-  ring.reduce((sum, [x, y], i) => {
-    const [nx, ny] = ring[(i + 1) % ring.length]!;
-    return sum + x * ny - nx * y;
-  }, 0) / 2;
-
 const square: Point[] = [
   [box.x, box.y],
   [box.x + SIZE, box.y],
@@ -53,7 +47,7 @@ const levels = [
   { d: `M${square.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}Z`, shade: DEEP, lit: "#113248" },
   ...terrain.layers.flatMap(({ rings }, i) => {
     const pieces = rings.map((ring) => clipRing(decodeRing(ring), box)).filter((ring) => ring.length > 2);
-    const coverage = Math.abs(pieces.reduce((sum, ring) => sum + signedArea(ring), 0)) / SIZE ** 2;
+    const coverage = Math.abs(pieces.reduce((sum, ring) => sum + ringArea(ring), 0)) / SIZE ** 2;
     return coverage > 0.02 ? [{ d: ringsToPathData(pieces), ...LAYER_COLORS[i]! }] : [];
   }),
 ];
