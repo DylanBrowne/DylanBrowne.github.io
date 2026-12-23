@@ -1,0 +1,25 @@
+# Astro output and dependencies
+.astro/
+dist/
+node_modules/
+
+# Local secrets and config
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Agent scratch space
+.superpowers/
+.playwright-mcp/
+.claude/settings.local.json

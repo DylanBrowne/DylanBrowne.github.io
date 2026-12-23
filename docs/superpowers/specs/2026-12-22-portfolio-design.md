@@ -1,0 +1,128 @@
+# Portfolio: Design
+
+**Status:** direction approved 2026-12-22. The visual identity (palette, type, how layers are drawn) is still to be chosen from mockups.
+
+## Context
+
+This is Dylan Browne's personal portfolio. It should make people want to explore the projects, understand the problems they solve, and see how Dylan approaches software engineering.
+
+**Audience:** recruiters and hiring teams for internships. Many will have only a minute, so the essentials come first and the technical depth is one click away.
+
+## Goals / Non-goals / Anti-goals
+
+- **Goals**
+  - A visitor can tell who Dylan is, what they focus on, and what the lead project does from the first screen.
+  - Resume and contact are always easy to reach.
+  - Each project has its own page with a shareable link.
+  - The site has its own visual identity, and it comes from what the projects do.
+  - Adding, editing or removing a project means changing one content file.
+- **Non-goals**
+  - A blog, a CMS, accounts, or any server-side features.
+  - A navigable 3D environment. This is a scrolling web page with a sense of depth.
+- **Anti-goals (a failure even if it works)**
+  - Effects that delay or hide the content.
+  - A design that could belong to any developer.
+  - Project descriptions that claim more than the code does.
+
+## Approaches considered
+
+**Visual direction (Dylan picked Strata)**
+
+| | Idea | Trade-off |
+|---|---|---|
+| **Strata ✅** | Lit, stacked layers. Scrolling moves from raw material to clean structure, and each project opens into its own layers. | Original, and gives depth a meaning. Each project needs a layer diagram. |
+| Atlas | A map of connected points linking the projects. | Suits two projects well, but dot-and-line backgrounds are common on portfolios. |
+| Gallery | Each project as a spotlit object on a dark stage. | Simplest to build, but depends on strong screenshots, and most of the projects are backend work. |
+
+**Stack (Dylan picked Astro)**
+
+| | Trade-off |
+|---|---|
+| **Astro + TypeScript, plain CSS ✅** | Typed content files, and no client JavaScript unless we add it. Less React practice. |
+| Next.js + React | Useful React practice, but more JavaScript than a mostly static site needs. |
+| Plain HTML, CSS, JS | No framework to maintain, but we'd have to build our own way to separate content from templates. |
+
+## Design
+
+### Strata
+
+The page is a stack of physical layers lit from above. Scrolling moves from raw, noisy material down to clean structure, which is also what most of the projects do.
+
+```
+┌───────────────────────────────────────────┐
+│ Name · focus             Resume  Contact  │  Opening: who, what, lead project,
+│ One-line statement                        │  all on the first screen
+│ ▒░▒▒░ raw, noisy surface ░▒░▒▒            │
+├───────────────────────────────────────────┤
+│ CURIOSITY ENGINE        ╱ curated ╱       │  Largest section: its real layers
+│ problem, result, tech  ╱ staging ╱        │  separate as you scroll
+│ → Read more           ╱ raw     ╱         │
+├───────────────────────────────────────────┤
+│ SpiderThread  ·  Pothole app  ·  Tetris   │  Same system, smaller
+├───────────────────────────────────────────┤
+│ About · skills · contact                  │  Clean, settled base layer
+└───────────────────────────────────────────┘
+```
+
+- Depth comes from CSS perspective, light, shadow and texture. No WebGL.
+- One reusable `LayerStack` component draws every project's layers from its content file.
+- Effects are CSS first. GSAP is added only if a specific sequence needs it.
+- With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
+
+### Projects
+
+| Project | Layers | Facts the copy is built on |
+|---|---|---|
+| **Curiosity Engine** (lead) | raw → staging → curated graph | In development. Java and Spring Boot pipeline over open data, with incremental ingest, quality gates, and promotion in one transaction. The first live run loaded 8,279 Puget Sound places. |
+| **SpiderThread** | page → parsed links → normalized URLs → crawl queue | In development. The HTTP fetch was first written by hand on sockets to learn how it works, then moved to Java's `HttpClient`. |
+| **Pothole app** | motion → vertical acceleration → saved event → sync | Team prototype. Captures sensor bursts, corrects them for the phone's position, and stores them offline until they sync. |
+| **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warning border. |
+
+Dylan confirms every claim before it is published.
+
+### Structure
+
+```
+src/
+  content.config.ts        project schema; a missing or invalid field fails the build
+  content/projects/*.md    one file per project
+  data/profile.ts          name, focus, links, about text
+  layouts/Base.astro
+  pages/index.astro
+  pages/projects/[slug].astro
+  components/              Opening, ProjectSection, LayerStack, About, Footer
+  styles/tokens.css        color, type, spacing, depth, motion
+  styles/global.css
+public/                    resume PDF, icons, self-hosted fonts
+```
+
+**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional repo and demo links, optional image with required alt text.
+**Project body (Markdown):** the problem, what I built, decisions, challenges, lessons.
+
+### Links
+
+- GitHub: https://github.com/DylanBrowne
+- LinkedIn: https://www.linkedin.com/in/dbrowne31/
+- Curiosity Engine, SpiderThread and the pothole app link to their public repositories. Tetris is shown with a recording, because its course repository isn't public.
+
+## Build order
+
+1. Foundation documents and repository setup.
+2. Visual identity, chosen from throwaway mockups.
+3. One complete slice: the opening plus Curiosity Engine, with real content.
+4. The remaining projects, about, contact and resume.
+5. Scroll transitions, layer separation and subtle cursor lighting. Each must be removable without breaking the layout.
+6. Accessibility, responsive and performance pass, then hosting and deployment.
+
+## Quality bar
+
+- Type check and production build pass with no errors, and the browser console is clean.
+- Layouts hold at 390, 768 and 1440 px.
+- Everything works by keyboard, with visible focus.
+- Text over textured layers meets WCAG AA contrast.
+- Lighthouse mobile scores of 95 or higher for performance and accessibility.
+
+## Left open
+
+- Palette, typefaces and how layers are drawn (build step 2).
+- Hosting. The output is static, so any static host will work (build step 6).
