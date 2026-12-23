@@ -1,6 +1,6 @@
 # Portfolio: Design
 
-**Status:** direction approved 2026-12-22. The visual identity (palette, type, how layers are drawn) is still to be chosen from mockups.
+**Status:** direction approved 2026-12-22. Dylan chose the Relief mockup as the visual identity the same day.
 
 ## Context
 
@@ -65,9 +65,22 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 ```
 
 - Depth comes from CSS perspective, light, shadow and texture. No WebGL.
-- One reusable `LayerStack` component draws every project's layers from its content file.
+- Each project's picture comes from its own subject: Curiosity Engine uses the map, Drone Monitor a flight, SpiderThread linked pages, the pothole app a road, and Tetris its board. Terrain appears only where the project is about places. Paper, light and scrolling style tie them together.
+- Curiosity Engine and Drone Monitor fill the screen and share one `Story` component. The other three are smaller: `PictureSteps` puts the picture beside the steps, and it draws itself as it scrolls into view. A project without a picture shows its steps as text, so adding a project still takes only a content file.
 - Effects are CSS first. GSAP is added only if a specific sequence needs it.
-- With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
+- With reduced motion, without scripts, or on screens too short for a picture and its caption together (including high zoom), visitors get the finished static composition with all content visible.
+
+### Relief, the visual identity
+
+Dylan picked Relief from three mockups. The others were Plates (stacked colored acrylic) and Ground (a flat poster of color bands).
+
+- **Material:** the real terrain of Puget Sound, cut into layers like stacked paper. It is where Dylan is based and the first region Curiosity Engine loaded.
+- **Light:** evening. Water stays dark, and high ground catches the last of the sun.
+- **Opening:** the map from above. Scrolling sinks through the layers into the deepest water.
+- **Curiosity Engine:** real places go from scattered, to sorted, to connected on the map.
+- **Motion:** tied to the scroll position, so nothing plays by itself. One idea per screen, with plenty of space.
+- **Type:** Ysabeau, a light humanist sans.
+- **First paint and fallback:** a still image of the map. The live version takes over once it has loaded, and the still stays for reduced motion or no JavaScript.
 
 ### Projects
 
@@ -76,7 +89,8 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 | **Curiosity Engine** (lead) | raw → staging → curated graph | In development. Java and Spring Boot pipeline over open data, with incremental ingest, quality gates, and promotion in one transaction. The first live run loaded 8,279 Puget Sound places. |
 | **SpiderThread** | page → parsed links → normalized URLs → crawl queue | In development. The HTTP fetch was first written by hand on sockets to learn how it works, then moved to Java's `HttpClient`. |
 | **Pothole app** | motion → vertical acceleration → saved event → sync | Team prototype. Captures sensor bursts, corrects them for the phone's position, and stores them offline until they sync. |
-| **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warning border. |
+| **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warnings in Panic mode. |
+| **Drone monitor** | telemetry → checks → anomalies → SQLite | Four-person course project that watches simulated drones for unsafe readings. Dylan built the detection system (seven checks behind one interface), the SQLite storage and the tests for both. |
 
 Dylan confirms every claim before it is published.
 
@@ -89,21 +103,23 @@ src/
   data/profile.ts          name, focus, links, about text
   layouts/Base.astro
   pages/index.astro
-  pages/projects/[slug].astro
-  components/              Opening, ProjectSection, LayerStack, About, Footer
-  styles/tokens.css        color, type, spacing, depth, motion
-  styles/global.css
-public/                    resume PDF, icons, self-hosted fonts
+  pages/projects/[id].astro
+  pages/404.astro
+  components/              Opening, Story (MapStory, FlightStory), ProjectSection, About, Footer;
+                           pictures/ holds the smaller project pictures
+  scripts/                 scroll scenes, and the rules behind each picture
+  styles/global.css        color, type and spacing tokens, shared styles
+public/                    resume PDF, icon, link preview image
 ```
 
-**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional repo and demo links, optional image with required alt text.
+**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional picture (which one to use), optional repo and demo links, optional image with required alt text.
 **Project body (Markdown):** the problem, what I built, decisions, challenges, lessons.
 
 ### Links
 
 - GitHub: https://github.com/DylanBrowne
 - LinkedIn: https://www.linkedin.com/in/dbrowne31/
-- Curiosity Engine, SpiderThread and the pothole app link to their public repositories. Tetris is shown with a recording, because its course repository isn't public.
+- Curiosity Engine, SpiderThread, the pothole app and the drone monitor (https://github.com/connereliuk-arch/tcss360_project_drone) link to their public repositories. Tetris isn't linked, because its course repository isn't public. A recording will be added.
 
 ## Build order
 
@@ -122,7 +138,6 @@ public/                    resume PDF, icons, self-hosted fonts
 - Text over textured layers meets WCAG AA contrast.
 - Lighthouse mobile scores of 95 or higher for performance and accessibility.
 
-## Left open
+## Hosting
 
-- Palette, typefaces and how layers are drawn (build step 2).
-- Hosting. The output is static, so any static host will work (build step 6).
+GitHub Pages, at https://dylanbrowne.github.io. Every push to `main` is checked, built and published by `.github/workflows/deploy.yml`. Links start at the site's root, so it has to be served from a root address and not a subfolder.

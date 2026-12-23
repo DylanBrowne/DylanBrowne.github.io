@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Hide the link to the project's own page when already on it. */
+  onProjectPage?: boolean;
+}
+
+const { project, onProjectPage = false } = Astro.props;
+const { title, repo, demo } = project.data;
+---
+
+<ul class="links">
+  {!onProjectPage && <li><a href={`/projects/${project.id}/`}>How {title} works</a></li>}
+  {demo && <li><a href={demo}>Try it</a></li>}
+  {repo && <li><a href={repo}>Code on GitHub</a></li>}
+</ul>
+
+<style>
+  ul {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    margin-top: 2rem;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+</style>

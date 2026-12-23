@@ -1,0 +1,49 @@
+---
+/** A project's steps as text. */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  steps: CollectionEntry<"projects">["data"]["layers"];
+  /** One above the other, for beside a picture. */
+  stacked?: boolean;
+}
+
+const { steps, stacked = false } = Astro.props;
+---
+
+<ol class:list={{ stacked }}>
+  {
+    steps.map(({ title, text }) => (
+      <li>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .stacked {
+    gap: clamp(2rem, 6vh, 3.5rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  li {
+    max-width: 28rem;
+  }
+
+  h3 {
+    font-size: clamp(1.625rem, 2.3vw, 2.125rem);
+  }
+
+  p {
+    color: var(--soft);
+    margin-top: 0.6rem;
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Story from "./Story.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+---
+
+<Story project={project} name="map" length="620vh">
+  <canvas aria-hidden="true"></canvas>
+</Story>
+
+<script>
+  import { startMapStory } from "../scripts/map-story";
+  import { startScenes } from "../scripts/scenes";
+  startScenes('[data-story="map"]', startMapStory);
+</script>
+
+<style>
+  canvas {
+    display: block;
+    height: 78vh;
+    margin-inline: calc(var(--edge) * -1);
+    width: calc(100% + var(--edge) * 2);
+  }
+
+  :global(.live) canvas {
+    height: 100%;
+    margin: 0;
+    width: 100%;
+  }
+
+  /* Nothing will be drawn if the script didn't arrive. */
+  :global([data-story]:not([data-loaded])) canvas {
+    display: none;
+  }
+</style>

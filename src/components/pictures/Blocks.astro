@@ -1,0 +1,90 @@
+---
+/** Tetris: the same board at three heights, with the project's own warnings. */
+import { LAYER_COLORS } from "../../scripts/palette";
+import { BOARD, buildStack, heightOf, HEIGHTS, LIMITS, stateFor } from "../../scripts/stack";
+
+const CELL = 23;
+const GAP = 78;
+const DEPTH = 7;
+const TOP = 26;
+const width = BOARD.columns * CELL;
+const height = BOARD.rows * CELL;
+const VIEW = { width: width * 3 + GAP * 2 + 60, height: height + 116 };
+
+const PIECES = ["#4f93a8", "#f7e1d4", "#8fb0a2", "#d99a7c", "#5a7d74", "#e6c3a8", "#2f7189"];
+const BORDERS = { Normal: "#5d7f8d", Worry: "#f2cf6b", Panic: "#f0785a" };
+
+const boards = HEIGHTS.map((target, i) => {
+  const pieces = buildStack(target);
+  const state = stateFor(heightOf(pieces));
+  const left = 30 + i * (width + GAP);
+  const start = i * 0.32;
+  return {
+    left, state, border: BORDERS[state], warnAt: (start + 0.29).toFixed(3),
+    pieces: pieces.map(({ kind, cells }, order) => ({
+      color: PIECES[kind]!,
+      at: (start + (order / pieces.length) * 0.27).toFixed(3),
+      d: cells.map(([column, row]) => `M${left + column * CELL + 1} ${TOP + height - (row + 1) * CELL + 1}h${CELL - 2}v${CELL - 2}h${-(CELL - 2)}Z`).join(""),
+    })),
+  };
+});
+const line = (left: number, rows: number) => `M${left} ${TOP + (BOARD.rows - rows) * CELL}h${width}`;
+---
+
+<svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true">
+  <defs>
+    <filter id="blocks-shadow" x="-20%" y="-10%" width="140%" height="130%"><feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
+  </defs>
+  {
+    boards.map(({ left, pieces, border, warnAt, state }) => (
+      <g>
+        <rect x={left + 6} y={TOP + 18} width={width} height={height} fill="#020c14" fill-opacity=".6" filter="url(#blocks-shadow)" />
+        <rect x={left - 9} y={TOP - 9} width={width + 18} height={height + 18 + DEPTH} rx="3" fill="#123f54" />
+        <rect x={left - 9} y={TOP - 9} width={width + 18} height={height + 18} rx="3" fill={LAYER_COLORS[1].shade} />
+        <rect x={left} y={TOP} width={width} height={height} fill="#0b2738" />
+        <path class="worry" d={line(left, LIMITS.worry)} />
+        <path class="panic" d={line(left, LIMITS.panic)} />
+        {pieces.map(({ d, color, at }) => (
+          <g data-at={at}>
+            <path d={d} transform="translate(2 4)" fill="#020c14" fill-opacity=".55" />
+            <path d={d} fill={color} />
+          </g>
+        ))}
+        <rect class="border" data-at={warnAt} x={left - 5} y={TOP - 5} width={width + 10} height={height + 10} rx="2" stroke={border} stroke-width={state === "Normal" ? 3 : 9} />
+      </g>
+    ))
+  }
+</svg>
+{
+  boards.map(({ left, state, warnAt }) => (
+    <span
+      class="tag"
+      aria-hidden="true"
+      data-at={warnAt}
+      style={`left: ${(((left + width / 2) / VIEW.width) * 100).toFixed(1)}%; top: ${(((TOP + height + 53) / VIEW.height) * 100).toFixed(1)}%`}
+    >
+      {state}
+    </span>
+  ))
+}
+
+<style>
+  .worry,
+  .panic {
+    stroke-dasharray: 3 8;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .worry {
+    stroke: #f2cf6b;
+  }
+
+  .panic {
+    stroke: #f0785a;
+  }
+
+  .border {
+    fill: none;
+  }
+</style>

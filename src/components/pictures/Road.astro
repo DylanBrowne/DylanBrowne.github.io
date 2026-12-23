@@ -1,0 +1,94 @@
+---
+/** Pothole app: the motion a phone feels along a road, standing up like a paper wall. */
+import { obliqueView, polygon, polyline, spot } from "../../scripts/oblique";
+import { LAYER_COLORS } from "../../scripts/palette";
+import { BURST, joltAt, POTHOLE, ROAD_LENGTH, TRIGGER } from "../../scripts/road";
+import PaperSheet from "../PaperSheet.astro";
+
+const VIEW = { width: 1000, height: 550 };
+const view = obliqueView({ area: { width: ROAD_LENGTH, depth: 400 }, center: [500, 335], scale: 1.1, lift: 66 });
+const ground = polygon([view(-26, -26), view(786, -26), view(786, 426), view(-26, 426)]);
+const ROAD = { near: 372, far: 150 };
+const road = polygon([view(-26, ROAD.far), view(786, ROAD.far), view(786, ROAD.near), view(-26, ROAD.near)]);
+const middle = (ROAD.near + ROAD.far) / 2 + 18;
+const dashes = Array.from({ length: 9 }, (_, i) => polyline([view(4 + i * 88, middle), view(44 + i * 88, middle)])).join("");
+/** The wall stands along the far edge of the road. */
+const WALL = 128;
+const STEP = 7;
+
+const wall = Array.from({ length: Math.floor(ROAD_LENGTH / STEP) }, (_, i) => {
+  const [from, to] = [i * STEP, (i + 1) * STEP];
+  return {
+    d: polygon([view(from, WALL, joltAt(from)), view(to, WALL, joltAt(to)), view(to, WALL), view(from, WALL)]),
+    top: polyline([view(from, WALL, joltAt(from)), view(to, WALL, joltAt(to))]),
+    recorded: to > BURST.start && from < BURST.end,
+    at: (from / ROAD_LENGTH) * 0.85,
+  };
+});
+
+/** An uneven hole, drawn once for the opening and once a little lower for its floor. */
+const hole = (grow: number, drop: number) =>
+  polygon(
+    Array.from({ length: 26 }, (_, i) => {
+      const angle = (i / 26) * Math.PI * 2;
+      const radius = (1 + 0.13 * Math.sin(angle * 3 + 1) + 0.08 * Math.sin(angle * 5)) * grow;
+      const [x, y] = view(POTHOLE + 4 + Math.cos(angle) * 44 * radius, 318 + Math.sin(angle) * 32 * radius);
+      return [x, y + drop];
+    }),
+  );
+const [pinX, pinY] = view(POTHOLE + 4, 318);
+const pin = `M${spot([pinX, pinY])}c-5 -22 -21 -30 -21 -47a21 21 0 1 1 42 0c0 17 -16 25 -21 47Z`;
+const percent = ([x, y]: [number, number]) => `left: ${((x / VIEW.width) * 100).toFixed(1)}%; top: ${((y / VIEW.height) * 100).toFixed(1)}%`;
+const reached = (x: number) => ((x / ROAD_LENGTH) * 0.85).toFixed(3);
+const peak = view(BURST.start, WALL, joltAt(BURST.start));
+---
+
+<svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true">
+  <PaperSheet d={ground} id="road" shade={LAYER_COLORS[2].shade} lit={LAYER_COLORS[2].lit} />
+  <path d={road} fill="#0d2836"></path>
+  <path class="dashes" d={dashes}></path>
+  <path d={hole(1.14, 0)} fill="#1d4150"></path>
+  <path d={hole(1, 0)} fill="#030d15"></path>
+  <path d={hole(0.72, 5)} fill="#0a1c27"></path>
+  {
+    wall.map(({ d, top, recorded, at }) => (
+      <g data-at={at.toFixed(3)}>
+        <path d={d} fill={recorded ? "#ffb48f" : LAYER_COLORS[4].lit} fill-opacity={recorded ? 0.85 : 0.7} />
+        <path class="top" d={top} />
+      </g>
+    ))
+  }
+  <path class="limit" d={polyline([view(0, WALL, TRIGGER), view(ROAD_LENGTH, WALL, TRIGGER)])}></path>
+  <g data-at="0.93">
+    <path d={pin} fill="#f6d9c9"></path>
+    <circle cx={pinX} cy={pinY - 47} r="8" fill="#0a2233"></circle>
+  </g>
+</svg>
+<span class="tag" aria-hidden="true" style={percent([view(96, WALL, TRIGGER)[0], view(96, WALL, TRIGGER)[1] - 26])}>2.5 g</span>
+<span class="tag" aria-hidden="true" data-at={reached(BURST.end)} style={percent([peak[0] + 40, peak[1] - 30])}>Half a second recorded</span>
+<span class="tag" aria-hidden="true" data-at="0.97" style={percent([pinX, pinY + 64])}>Saved with its location</span>
+
+<style>
+  path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dashes {
+    stroke: #9a9f8c;
+    stroke-opacity: 0.55;
+    stroke-width: 5;
+  }
+
+  .top {
+    fill: none;
+    stroke: #fff6ef;
+    stroke-width: 3;
+  }
+
+  .limit {
+    stroke: #ffb48f;
+    stroke-dasharray: 3 9;
+    stroke-width: 2.5;
+  }
+</style>

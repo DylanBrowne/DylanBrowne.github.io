@@ -1,0 +1,140 @@
+---
+/** A project told while scrolling: captions on one side, and a picture (the slot) that changes with them. */
+import type { CollectionEntry } from "astro:content";
+import Highlights from "./Highlights.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Names the scene for its script: `[data-story="map"]`. */
+  name: string;
+  /** How much scrolling the scene takes, such as "620vh". */
+  length: string;
+}
+
+const { project, name, length } = Astro.props;
+const { title, summary, layers } = project.data;
+---
+
+<article id={project.id}>
+  <div class="scene" data-story={name} style={`--scene-length: ${length}`}>
+    <div class="stage">
+      <div class="captions">
+        <div data-caption>
+          <h2>{title}</h2>
+          <p>{summary}</p>
+        </div>
+        {
+          layers.map((layer) => (
+            <div data-caption>
+              <h3>{layer.title}</h3>
+              <p>{layer.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="picture"><slot /></div>
+    </div>
+  </div>
+  <div class="after">
+    <Highlights project={project} />
+  </div>
+</article>
+
+<style>
+  /* The scene fills the screen, so links to it shouldn't leave room for the menu. */
+  article {
+    scroll-margin-top: calc(var(--menu) * -1);
+  }
+
+  /* Without motion: title, finished picture, then the three steps side by side. */
+  .stage {
+    display: grid;
+    gap: 3rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: var(--gap-section) var(--edge) 0;
+  }
+
+  .captions {
+    display: contents;
+  }
+
+  [data-caption]:first-child {
+    grid-column: 1 / -1;
+    max-width: 34rem;
+    order: -2;
+  }
+
+  .picture {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  :global(.live) .stage {
+    display: block;
+    padding: 0;
+  }
+
+  h2 {
+    font-size: var(--text-title);
+  }
+
+  h3 {
+    font-size: var(--text-step);
+  }
+
+  .captions p {
+    color: var(--soft);
+    font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
+    margin-top: 1.25rem;
+  }
+
+  :global(.live) .picture {
+    inset: 0;
+    position: absolute;
+  }
+
+  :global(.live) .captions {
+    display: block;
+    left: var(--edge);
+    position: absolute;
+    top: 50%;
+    width: min(26rem, 31vw);
+    z-index: 1;
+  }
+
+  :global(.live) [data-caption] {
+    inset: 0 0 auto;
+    max-width: none;
+    opacity: 0;
+    position: absolute;
+    translate: 0 -50%;
+  }
+
+  :global(.live) [data-caption]:first-child {
+    opacity: 1;
+  }
+
+  .after {
+    padding: var(--gap-section) var(--edge) 0;
+  }
+
+  @media (max-width: 760px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(.live) .captions {
+      right: var(--edge);
+      top: 6rem;
+      width: auto;
+    }
+
+    :global(.live) [data-caption] {
+      translate: none;
+    }
+
+    .captions p {
+      margin-top: 0.8rem;
+    }
+  }
+</style>

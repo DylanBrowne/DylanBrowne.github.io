@@ -1,0 +1,103 @@
+---
+import { Font } from "astro:assets";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+const preview = new URL("/preview.jpg", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:alt" content="Dylan Browne, over a paper-cut map of Puget Sound" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={address} />
+    <meta name="theme-color" content="#0a2233" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload />
+    <script is:inline>
+      {
+        // Scroll scenes show a picture and its caption together, so short screens and high zoom get
+        // the static layout, like visitors who ask for reduced motion.
+        const root = document.documentElement;
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        const room = matchMedia("(min-width: 761px) and (min-height: 30rem), (min-height: 38rem)");
+        const canMove = () => room.matches && !still.matches;
+        const live = canMove();
+        root.classList.toggle("live", live);
+
+        // A scene whose script didn't arrive would stay empty, so fall back to the static layout.
+        const waiting = ":is([data-opening], [data-story], [data-picture]):not([data-loaded])";
+        document.addEventListener("DOMContentLoaded", () => {
+          if (document.querySelector(waiting)) root.classList.remove("live");
+        });
+
+        // Start over if the answer changes, such as when the window grows or a phone is turned.
+        // On touch screens only the width counts, because the address bar changes the height mid-scroll.
+        // The wait ignores brief flickers, which would pull back visitors who are leaving the page.
+        const touch = matchMedia("(hover: none)");
+        const wasStill = still.matches;
+        let width;
+        let timer;
+        const checkAgain = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const changed = !touch.matches || still.matches !== wasStill || innerWidth !== width;
+            if (changed && canMove() !== live && document.querySelector(".scene")) location.reload();
+            width = innerWidth;
+          }, 300);
+        };
+        addEventListener("load", () => { width = innerWidth; });
+        addEventListener("resize", checkAgain);
+        still.addEventListener("change", checkAgain);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .skip {
+    background: var(--mist);
+    color: var(--deep);
+    left: 1rem;
+    padding: 0.6rem 1rem;
+    position: fixed;
+    top: 1rem;
+    translate: 0 -200%;
+    z-index: 20;
+  }
+
+  .skip:focus {
+    translate: 0;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Flight from "./Flight.astro";
+import Story from "./Story.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+---
+
+<Story project={project} name="flight" length="560vh">
+  <Flight />
+</Story>
+
+<script>
+  import { startFlightStory } from "../scripts/flight-story";
+  import { startScenes } from "../scripts/scenes";
+  startScenes('[data-story="flight"]', startFlightStory);
+</script>

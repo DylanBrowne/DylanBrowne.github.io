@@ -1,0 +1,43 @@
+---
+import { profile } from "../data/profile";
+---
+
+<footer id="contact">
+  <h2>Get in touch</h2>
+  <p><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+  <ul class="links">
+    <li><a href={profile.linkedin}>LinkedIn</a></li>
+    <li><a href={profile.github}>GitHub</a></li>
+    {profile.resume && <li><a href={profile.resume}>Resume</a></li>}
+  </ul>
+  <p class="credit">
+    The landscapes are Puget Sound. Terrain data courtesy of the U.S. Geological Survey and the U.S. National Oceanic and
+    Atmospheric Administration. Place names from Wikidata.
+  </p>
+</footer>
+
+<style>
+  footer {
+    background: linear-gradient(var(--deep), var(--deeper));
+    display: grid;
+    gap: 1.75rem;
+    padding: var(--gap-section) var(--edge) clamp(4rem, 12vh, 8rem);
+  }
+
+  h2 {
+    font-size: var(--text-title);
+  }
+
+  p {
+    font-family: var(--font-display);
+    font-size: var(--text-large);
+    overflow-wrap: anywhere;
+  }
+
+  .credit {
+    color: var(--soft);
+    font: 400 1rem / 1.5 var(--font-text);
+    margin-top: 3rem;
+    max-width: 38rem;
+  }
+</style>

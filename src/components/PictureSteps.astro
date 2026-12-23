@@ -1,0 +1,57 @@
+---
+/** A project's picture beside its steps. The picture draws itself as it scrolls into view. */
+import type { CollectionEntry } from "astro:content";
+import Blocks from "./pictures/Blocks.astro";
+import Crawl from "./pictures/Crawl.astro";
+import Road from "./pictures/Road.astro";
+import TerrainLayers from "./pictures/TerrainLayers.astro";
+import Steps from "./Steps.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { picture, layers } = project.data;
+---
+
+<div class="picture-steps">
+  <div class="picture-art" data-picture>
+    {picture === "map" && <TerrainLayers count={layers.length} near="Puget Sound" id={project.id} />}
+    {picture === "crawl" && <Crawl />}
+    {picture === "road" && <Road />}
+    {picture === "blocks" && <Blocks />}
+  </div>
+  <Steps steps={layers} stacked />
+</div>
+
+<script>
+  import { startPicture } from "../scripts/picture";
+  import { startScenes } from "../scripts/scenes";
+  startScenes("[data-picture]", startPicture);
+</script>
+
+<style>
+  .picture-steps {
+    align-items: center;
+    display: grid;
+    gap: 3rem clamp(2rem, 6vw, 6rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  @media (min-width: 761px) {
+    :global(article:nth-of-type(even)) > .picture-steps {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    :global(article:nth-of-type(even)) > .picture-steps > .picture-art {
+      order: 1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .picture-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

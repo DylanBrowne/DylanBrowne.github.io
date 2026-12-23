@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Highlights from "./Highlights.astro";
+import PictureSteps from "./PictureSteps.astro";
+import Steps from "./Steps.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { title, summary, layers, picture } = project.data;
+---
+
+<article id={project.id}>
+  <header>
+    <h2>{title}</h2>
+    <p>{summary}</p>
+  </header>
+  {picture ? <PictureSteps project={project} /> : <Steps steps={layers} />}
+  <Highlights project={project} />
+</article>
+
+<style>
+  article {
+    display: grid;
+    gap: clamp(3rem, 8vh, 5.5rem);
+    padding: var(--gap-section) var(--edge) 0;
+    scroll-margin-top: calc(var(--menu) * -1 - 3rem);
+  }
+
+  h2 {
+    font-size: var(--text-title);
+  }
+
+  header p {
+    color: var(--soft);
+    font-size: var(--text-lead);
+    margin-top: 1.25rem;
+    max-width: 34rem;
+  }
+</style>
