@@ -65,7 +65,8 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 ```
 
 - Depth comes from CSS perspective, light, shadow and texture. No WebGL.
-- One reusable `LayerStack` component draws every project's layers from its content file.
+- Each project's picture comes from its own subject: Curiosity Engine uses the map, Drone Monitor uses a flight. Terrain appears only where the project is about places. Paper, light and scrolling style tie them together.
+- Projects with a picture share one `Story` component. A project without one shows its steps as text, so adding a project still takes only a content file.
 - Effects are CSS first. GSAP is added only if a specific sequence needs it.
 - With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
 
@@ -103,13 +104,13 @@ src/
   layouts/Base.astro
   pages/index.astro
   pages/projects/[slug].astro
-  components/              Opening, ProjectSection, LayerStack, About, Footer
+  components/              Opening, Story (MapStory, FlightStory), ProjectSection, About, Footer
   styles/tokens.css        color, type, spacing, depth, motion
   styles/global.css
 public/                    resume PDF, icons, self-hosted fonts
 ```
 
-**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional repo and demo links, optional image with required alt text.
+**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional story (which picture to use), optional repo and demo links, optional image with required alt text.
 **Project body (Markdown):** the problem, what I built, decisions, challenges, lessons.
 
 ### Links

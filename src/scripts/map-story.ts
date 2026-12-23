@@ -1,7 +1,8 @@
+import { captionsOf } from "./captions";
 import { layerFill, loadTerrain, type Terrain } from "./load-terrain";
-import { clamp, easeInOut, easeOut, fadeBetween, lerp, range, type Fade } from "./motion";
+import { clamp, easeInOut, easeOut, lerp, range } from "./motion";
 import { LAYER_COLORS } from "./palette";
-import { addScene, fitCanvas, isLive, reveal } from "./scenes";
+import { addScene, fitCanvas, isLive } from "./scenes";
 
 const WIDE = 760;
 const TURN = -0.2;
@@ -10,14 +11,6 @@ const SLAB = 4;
 const INK = "#fff6ef";
 /** Size of the pre-drawn names: font size, row height and how many sit side by side. */
 const NAME = { size: 20, height: 28, columns: 4 };
-
-/** When each caption is on screen: the title, then one per layer of the project. */
-const CAPTIONS: Fade[] = [
-  [-1, 0, 0.1, 0.14],
-  [0.15, 0.19, 0.31, 0.35],
-  [0.38, 0.43, 0.6, 0.64],
-  [0.72, 0.8, 2, 3],
-];
 
 interface Place {
   name: string;
@@ -56,7 +49,7 @@ function preparePlaces(terrain: Terrain): Place[] {
 export function startMapStory(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
   const context = canvas.getContext("2d");
-  const captions = [...root.querySelectorAll<HTMLElement>("[data-caption]")];
+  const showCaption = captionsOf(root);
   const font = getComputedStyle(document.body).fontFamily;
   let view = { width: 0, height: 0, density: 1 };
   let density = 1.75;
@@ -191,12 +184,7 @@ export function startMapStory(root: HTMLElement) {
   };
 
   const draw = (progress: number) => {
-    if (isLive()) {
-      captions.forEach((caption, i) => {
-        const fade = CAPTIONS[i]!;
-        reveal(caption, fadeBetween(progress, fade), 26 * (1 - range(progress, fade[0], fade[1])) - 26 * range(progress, fade[2], fade[3]));
-      });
-    }
+    if (isLive()) showCaption(progress);
     if (!context || !terrain || !names) return;
     const { width, height } = view;
     context.setTransform(1, 0, 0, 1, 0, 0);

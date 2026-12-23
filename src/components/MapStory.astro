@@ -1,168 +1,40 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import ProjectLinks from "./ProjectLinks.astro";
+import Story from "./Story.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
 }
 
 const { project } = Astro.props;
-const { title, summary, layers, highlights } = project.data;
 ---
 
-<article id={project.id}>
-  <div class="scene" data-map-story>
-    <div class="stage">
-      <canvas aria-hidden="true"></canvas>
-      <div class="captions">
-        <div data-caption>
-          <h2>{title}</h2>
-          <p>{summary}</p>
-        </div>
-        {
-          layers.map((layer) => (
-            <div data-caption>
-              <h3>{layer.title}</h3>
-              <p>{layer.text}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </div>
-  <div class="after">
-    {highlights.map((highlight) => <p>{highlight}</p>)}
-    <ProjectLinks project={project} />
-  </div>
-</article>
+<Story project={project} name="map" length="620vh">
+  <canvas aria-hidden="true"></canvas>
+</Story>
 
 <script>
   import { startMapStory } from "../scripts/map-story";
-  document.querySelectorAll<HTMLElement>("[data-map-story]").forEach(startMapStory);
+  document.querySelectorAll<HTMLElement>('[data-story="map"]').forEach(startMapStory);
 </script>
 
 <style>
-  /* The scene fills the screen, so links to it shouldn't leave room for the menu. */
-  article {
-    scroll-margin-top: calc(var(--menu) * -1);
-  }
-
-  .scene {
-    --scene-length: 620vh;
-  }
-
-  /* Without motion: title, finished map, then the three steps side by side. */
-  .stage {
-    display: grid;
-    gap: 3rem clamp(2rem, 4vw, 4rem);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: var(--gap-section) var(--edge) 0;
-  }
-
-  .captions {
-    display: contents;
-  }
-
-  [data-caption]:first-child {
-    grid-column: 1 / -1;
-    max-width: 34rem;
-    order: -1;
-  }
-
   canvas {
     display: block;
-    grid-column: 1 / -1;
     height: 78vh;
     margin-inline: calc(var(--edge) * -1);
     width: calc(100% + var(--edge) * 2);
   }
 
-  @media (scripting: none) {
-    canvas {
-      display: none;
-    }
-  }
-
-  :global(.live) .stage {
-    display: block;
-    padding: 0;
-  }
-
-  h2 {
-    font-size: var(--text-title);
-  }
-
-  h3 {
-    font-size: var(--text-step);
-  }
-
-  .captions p {
-    color: var(--soft);
-    font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
-    margin-top: 1.25rem;
-  }
-
   :global(.live) canvas {
     height: 100%;
-    inset: 0;
     margin: 0;
-    position: absolute;
     width: 100%;
   }
 
-  :global(.live) .captions {
-    display: block;
-    left: var(--edge);
-    position: absolute;
-    top: 50%;
-    width: min(26rem, 31vw);
-  }
-
-  :global(.live) [data-caption] {
-    inset: 0 0 auto;
-    max-width: none;
-    opacity: 0;
-    position: absolute;
-    translate: 0 -50%;
-  }
-
-  :global(.live) [data-caption]:first-child {
-    opacity: 1;
-  }
-
-  .after {
-    font-family: var(--font-display);
-    font-size: var(--text-large);
-    line-height: 1.35;
-    padding: var(--gap-section) var(--edge) 0;
-  }
-
-  .after p {
-    max-width: 40rem;
-  }
-
-  .after p + p {
-    color: var(--soft);
-    margin-top: 1.25rem;
-  }
-
-  @media (max-width: 760px) {
-    .stage {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    :global(.live) .captions {
-      right: var(--edge);
-      top: 6rem;
-      width: auto;
-    }
-
-    :global(.live) [data-caption] {
-      translate: none;
-    }
-
-    .captions p {
-      margin-top: 0.8rem;
+  @media (scripting: none) {
+    canvas {
+      display: none;
     }
   }
 </style>

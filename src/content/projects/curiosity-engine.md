@@ -8,7 +8,6 @@ team: Solo project
 role: I make the design and engineering decisions, using Claude Code as an AI development collaborator.
 tech: [Java, Spring Boot, PostgreSQL, PostGIS, Docker]
 repo: https://github.com/DylanBrowne/Curiosity-Engine
-near: Puget Sound
 story: map
 layers:
   - title: It starts as a mess

@@ -1,14 +1,14 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import LayerStack from "./LayerStack.astro";
 import ProjectLinks from "./ProjectLinks.astro";
+import Steps from "./Steps.astro";
 
 interface Props {
   project: CollectionEntry<"projects">;
 }
 
 const { project } = Astro.props;
-const { title, summary, layers, highlights, near } = project.data;
+const { title, summary, layers, highlights } = project.data;
 ---
 
 <article id={project.id}>
@@ -16,7 +16,7 @@ const { title, summary, layers, highlights, near } = project.data;
     <h2>{title}</h2>
     <p>{summary}</p>
   </header>
-  <LayerStack layers={layers} near={near} id={project.id} />
+  <Steps steps={layers} />
   <div class="after">
     {highlights.map((highlight) => <p>{highlight}</p>)}
     <ProjectLinks project={project} />
