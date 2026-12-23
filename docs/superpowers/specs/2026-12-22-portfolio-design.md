@@ -65,8 +65,8 @@ The page is a stack of physical layers lit from above. Scrolling moves from raw,
 ```
 
 - Depth comes from CSS perspective, light, shadow and texture. No WebGL.
-- Each project's picture comes from its own subject: Curiosity Engine uses the map, Drone Monitor uses a flight. Terrain appears only where the project is about places. Paper, light and scrolling style tie them together.
-- Projects with a picture share one `Story` component. A project without one shows its steps as text, so adding a project still takes only a content file.
+- Each project's picture comes from its own subject: Curiosity Engine uses the map, Drone Monitor a flight, SpiderThread linked pages, the pothole app a road, and Tetris its board. Terrain appears only where the project is about places. Paper, light and scrolling style tie them together.
+- Curiosity Engine and Drone Monitor fill the screen and share one `Story` component. The other three are smaller: `PictureSteps` puts the picture beside the steps, and it draws itself as it scrolls into view. A project without a picture shows its steps as text, so adding a project still takes only a content file.
 - Effects are CSS first. GSAP is added only if a specific sequence needs it.
 - With reduced motion, or in browsers without scroll-effect support, visitors get the finished static composition with all content visible.
 
@@ -89,7 +89,7 @@ Dylan picked Relief from three mockups. The others were Plates (stacked colored 
 | **Curiosity Engine** (lead) | raw → staging → curated graph | In development. Java and Spring Boot pipeline over open data, with incremental ingest, quality gates, and promotion in one transaction. The first live run loaded 8,279 Puget Sound places. |
 | **SpiderThread** | page → parsed links → normalized URLs → crawl queue | In development. The HTTP fetch was first written by hand on sockets to learn how it works, then moved to Java's `HttpClient`. |
 | **Pothole app** | motion → vertical acceleration → saved event → sync | Team prototype. Captures sensor bursts, corrects them for the phone's position, and stores them offline until they sync. |
-| **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warning border. |
+| **Tetris** | game model → events → panels | Four-person course project on a supplied game model. Dylan's work includes the next-piece panel and the stack-height warnings in Panic mode. |
 | **Drone monitor** | telemetry → checks → anomalies → SQLite | Four-person course project that watches simulated drones for unsafe readings. Dylan built the detection system (seven checks behind one interface), the SQLite storage and the tests for both. |
 
 Dylan confirms every claim before it is published.
@@ -110,7 +110,7 @@ src/
 public/                    resume PDF, icons, self-hosted fonts
 ```
 
-**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional story (which picture to use), optional repo and demo links, optional image with required alt text.
+**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional picture (which one to use), optional repo and demo links, optional image with required alt text.
 **Project body (Markdown):** the problem, what I built, decisions, challenges, lessons.
 
 ### Links

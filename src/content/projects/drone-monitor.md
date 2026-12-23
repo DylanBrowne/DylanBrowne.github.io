@@ -8,7 +8,7 @@ team: Four-person course project
 role: I built the detection system and the storage behind it.
 tech: [Java, Swing, SQLite, JUnit]
 repo: https://github.com/connereliuk-arch/tcss360_project_drone
-story: flight
+picture: flight
 layers:
   - title: Readings come in
     text: About once a second, each simulated drone reports its position, altitude, speed, heading and battery.

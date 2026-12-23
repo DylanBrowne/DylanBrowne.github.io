@@ -18,6 +18,13 @@ export type Fade = readonly [inStart: number, inEnd: number, outStart: number, o
 export const fadeBetween = (progress: number, [a, b, c, d]: Fade) =>
   range(progress, a, b) * (1 - range(progress, c, d));
 
+/** For a picture in the normal flow of the page: 0 as it enters from below, 1 once it is centered. */
+export const passProgress = (top: number, height: number, viewport: number) => {
+  const start = viewport * 0.85;
+  const end = Math.min(viewport * 0.5, Math.max(0, (viewport - height) / 2));
+  return clamp((start - top) / (start - end));
+};
+
 /** How far a tall scene has scrolled past, given where its top edge is on screen. */
 export const sceneProgress = (top: number, height: number, viewport: number) =>
   height <= viewport ? (top < 0 ? 1 : 0) : clamp(-top / (height - viewport));

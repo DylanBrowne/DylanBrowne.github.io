@@ -8,7 +8,7 @@ team: Solo project
 role: I make the design and engineering decisions, using Claude Code as an AI development collaborator.
 tech: [Java, Spring Boot, PostgreSQL, PostGIS, Docker]
 repo: https://github.com/DylanBrowne/Curiosity-Engine
-story: map
+picture: map
 layers:
   - title: It starts as a mess
     text: Thousands of records arrive from Wikidata. I keep each one exactly as it came, so I can always go back to the original.

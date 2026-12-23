@@ -1,0 +1,105 @@
+---
+/** SpiderThread: pages found and visited in the crawler's real order. */
+import { crawl, SITE } from "../../scripts/crawl";
+import { obliqueView, polygon, polyline, spot, type Spot } from "../../scripts/oblique";
+import { LAYER_COLORS } from "../../scripts/palette";
+import PaperSheet from "../PaperSheet.astro";
+
+const AREA = { width: 760, depth: 560 };
+const view = obliqueView({ area: AREA, center: [500, 272], scale: 1.05, lift: 1 });
+const ground = polygon([view(-26, -26), view(786, -26), view(786, 586), view(-26, 586)]);
+const PAGE = { width: 132, depth: 78, height: 46 };
+/** Top left corner of each page. */
+const PLACES: Record<string, Spot> = {
+  home: [20, 241],
+  about: [300, 73], courses: [300, 241], news: [300, 409],
+  staff: [600, 17], map: [600, 129], java: [600, 241], data: [600, 353], events: [600, 465],
+};
+
+const { order, found, repeats } = crawl(SITE, "home");
+/** Each page is visited at its turn. Its links are found just after. */
+const turn = (page: string) => (order.indexOf(page) / order.length) * 0.92;
+const foundBy = new Map(found.map(([from, to]) => [to, from]));
+
+const pages = order.map((page, i) => {
+  const [x, y] = PLACES[page]!;
+  const corner = (dx: number, dy: number, up = PAGE.height) => view(x + dx, y + dy, up);
+  const face = (up: number) => polygon([corner(0, 0, up), corner(PAGE.width, 0, up), corner(PAGE.width, PAGE.depth, up), corner(0, PAGE.depth, up)]);
+  const row = (at: number, from: number, to: number) => polyline([corner(from, at), corner(to, at)]);
+  const links = SITE[page]!.length;
+  const text = [row(16, 12, 56), row(31, 12, 78), row(46, 12, 68)].join("");
+  const linkRows = Array.from({ length: links }, (_, l) => row(63, 12 + l * 26, 28 + l * 26)).join("");
+  const parent = foundBy.get(page);
+  return { page, number: i + 1, face: face(PAGE.height), edge: face(PAGE.height - 5), shadow: face(0), text, linkRows, label: corner(107, 40), found: parent ? turn(parent) + 0.05 : 0, visited: turn(page) };
+});
+
+const thread = (from: string, to: string) => {
+  const [fx, fy] = PLACES[from]!;
+  const [tx, ty] = PLACES[to]!;
+  const forward = tx > fx;
+  const start = view(fx + (forward ? PAGE.width : PAGE.width / 2), fy + PAGE.depth / 2, PAGE.height);
+  const end = forward ? view(tx, ty + PAGE.depth / 2, PAGE.height) : view(tx + PAGE.width / 2, ty + (ty > fy ? 0 : PAGE.depth), PAGE.height);
+  return `M${spot(start)}Q${spot([(start[0] + end[0]) / 2, Math.min(start[1], end[1]) - 26])} ${spot(end)}`;
+};
+---
+
+<svg viewBox="0 0 1000 540" aria-hidden="true">
+  <PaperSheet d={ground} id="crawl" shade={LAYER_COLORS[0].shade} lit={LAYER_COLORS[1].shade} />
+  {pages.map(({ shadow, found }) => <path d={shadow} fill="#020c14" fill-opacity=".4" data-at={found.toFixed(3)} />)}
+  {repeats.map(([from, to]) => <path class="repeat" d={thread(from, to)} data-at={(turn(from) + 0.05).toFixed(3)} />)}
+  {found.map(([from, to]) => <path class="thread" d={thread(from, to)} data-at={(turn(from) + 0.05).toFixed(3)} />)}
+  {
+    pages.map(({ face, edge, text, linkRows, label, number, found, visited }) => (
+      <g>
+        <g data-at={found.toFixed(3)}>
+          <path d={edge} fill="#1b3b47" />
+          <path d={face} fill={LAYER_COLORS[3].lit} />
+        </g>
+        <g data-at={visited.toFixed(3)}>
+          <path d={edge} fill="#b08f7d" />
+          <path d={face} fill={LAYER_COLORS[7].shade} />
+          <path class="text" d={text} />
+          <path class="link" d={linkRows} />
+          <text x={label[0]} y={label[1]}>{number}</text>
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  path {
+    stroke-linecap: round;
+  }
+
+  .thread,
+  .repeat {
+    fill: none;
+    stroke: #fff6ef;
+    stroke-width: 2.5;
+  }
+
+  .repeat {
+    stroke-dasharray: 2 9;
+    stroke-opacity: 0.6;
+  }
+
+  .text {
+    stroke: #0a2233;
+    stroke-opacity: 0.35;
+    stroke-width: 5;
+  }
+
+  .link {
+    stroke: #c0592e;
+    stroke-width: 6;
+  }
+
+  text {
+    dominant-baseline: middle;
+    fill: #0a2233;
+    font: 500 44px var(--font-display);
+    font-variant-numeric: lining-nums;
+    text-anchor: middle;
+  }
+</style>

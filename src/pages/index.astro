@@ -16,8 +16,8 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
   <section id="projects" aria-label="Projects">
     {
       projects.map((project) => {
-        if (project.data.story === "map") return <MapStory project={project} />;
-        if (project.data.story === "flight") return <FlightStory project={project} />;
+        if (project.data.picture === "map") return <MapStory project={project} />;
+        if (project.data.picture === "flight") return <FlightStory project={project} />;
         return <ProjectSection project={project} />;
       })
     }

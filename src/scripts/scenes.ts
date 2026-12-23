@@ -4,6 +4,8 @@ export interface Scene {
   element: HTMLElement;
   /** Called at the start and whenever the window changes size. */
   resize?: () => void;
+  /** How far along the scene is, given where it is on screen. By default, how far a tall scene has scrolled past. */
+  progress?: (box: DOMRect) => number;
   /** Draws the scene at a scroll position from 0 to 1. */
   draw: (progress: number) => void;
   /** Called once if this device can't keep up, so the scene can draw less. */
@@ -22,11 +24,6 @@ let frame = 0;
 let previous = 0;
 let samples: number[] = [];
 
-function target(element: HTMLElement) {
-  const { top, height } = element.getBoundingClientRect();
-  return sceneProgress(top, height, innerHeight);
-}
-
 function watchSpeed(time: number) {
   if (previous) samples.push(time - previous);
   previous = time;
@@ -39,9 +36,9 @@ function watchSpeed(time: number) {
 function tick(time: number) {
   let moving = false;
   for (const entry of running) {
-    const { top, bottom } = entry.scene.element.getBoundingClientRect();
-    if (bottom < -innerHeight || top > innerHeight * 2) continue;
-    const goal = target(entry.scene.element);
+    const box = entry.scene.element.getBoundingClientRect();
+    if (box.bottom < -innerHeight || box.top > innerHeight * 2) continue;
+    const goal = entry.scene.progress?.(box) ?? sceneProgress(box.top, box.height, innerHeight);
     const next = entry.now === null ? goal : lerp(entry.now, goal, FOLLOW);
     const progress = Math.abs(next - goal) < 0.0003 ? goal : next;
     if (progress !== entry.now || entry.dirty) {

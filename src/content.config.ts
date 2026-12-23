@@ -24,12 +24,15 @@ const projects = defineCollection({
         layers: z.array(z.object({ title: z.string(), text: z.string() })).min(2).max(5),
         /** Short closing statements shown on the home page. */
         highlights: z.array(z.string()).min(1),
-        /** A picture made for this project, told while scrolling. Without one, the steps are shown as text. */
-        story: z.enum(["map", "flight"]).optional(),
+        /**
+         * A picture made for this project. "map" and "flight" fill the screen on the home page and
+         * play as you scroll. Without a picture, the steps are shown as text.
+         */
+        picture: z.enum(["map", "flight", "crawl", "road", "blocks"]).optional(),
         image: z.object({ src: image(), alt: z.string().min(1) }).optional(),
       })
-      .refine((project) => !project.story || project.layers.length === 3, {
-        message: "A story needs exactly three layers",
+      .refine((project) => !project.picture || project.layers.length === 3, {
+        message: "A project with a picture needs exactly three layers",
         path: ["layers"],
       }),
 });

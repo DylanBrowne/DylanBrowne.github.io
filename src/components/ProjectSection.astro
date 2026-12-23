@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import PictureSteps from "./PictureSteps.astro";
 import ProjectLinks from "./ProjectLinks.astro";
 import Steps from "./Steps.astro";
 
@@ -8,7 +9,7 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, summary, layers, highlights } = project.data;
+const { title, summary, layers, highlights, picture } = project.data;
 ---
 
 <article id={project.id}>
@@ -16,7 +17,7 @@ const { title, summary, layers, highlights } = project.data;
     <h2>{title}</h2>
     <p>{summary}</p>
   </header>
-  <Steps steps={layers} />
+  {picture ? <PictureSteps project={project} /> : <Steps steps={layers} />}
   <div class="after">
     {highlights.map((highlight) => <p>{highlight}</p>)}
     <ProjectLinks project={project} />
@@ -47,5 +48,10 @@ const { title, summary, layers, highlights } = project.data;
     font-size: var(--text-large);
     line-height: 1.35;
     max-width: 44rem;
+  }
+
+  .after p + p {
+    color: var(--soft);
+    margin-top: 1.25rem;
   }
 </style>

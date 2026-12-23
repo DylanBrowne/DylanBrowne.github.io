@@ -3,6 +3,8 @@
  * Shared by the static diagram and the scroll scene, so it uses no browser APIs.
  */
 
+import { obliqueView, SQUASH, TURN } from "./oblique.ts";
+
 /** What a drone reports once a second. Position in meters, altitude in meters, speed in mph. */
 export interface Reading {
   x: number;
@@ -115,21 +117,8 @@ export const FLAGGED = TROUBLED_FLIGHT.flatMap((reading, second) =>
 
 /** Size of the drawing, seen at an angle from above. */
 export const VIEW = { width: 1000, height: 660 };
-const SCALE = 1.1;
-const TURN = -0.2;
-const SQUASH = 0.52;
-const GROUND = 444;
 /** Height is stretched so that climbs and drops are easy to see. */
-const LIFT = 2.5;
-
-export function toView(x: number, y: number, altitude: number): [x: number, y: number] {
-  const dx = x - AREA.width / 2;
-  const dy = y - AREA.depth / 2;
-  return [
-    VIEW.width / 2 + (dx * Math.cos(TURN) - dy * Math.sin(TURN)) * SCALE,
-    GROUND + (dx * Math.sin(TURN) + dy * Math.cos(TURN)) * SCALE * SQUASH - altitude * LIFT,
-  ];
-}
+export const toView = obliqueView({ area: AREA, center: [VIEW.width / 2, 444], scale: 1.1, lift: 2.5 });
 
 const at = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 const isJump = (from: Reading, to: Reading) => findProblems(from, to).some(({ check }) => check === "jump");
