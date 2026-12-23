@@ -52,6 +52,10 @@ Refer to `docs/superpowers/specs/2026-12-22-portfolio-design.md` for the complet
 
 
 
+At the start of a session, read `docs/STATUS.md` and `docs/NEXT_STEPS.md`. Update both when work is finished.
+
+
+
 ## 3. Development Principles
 
 
