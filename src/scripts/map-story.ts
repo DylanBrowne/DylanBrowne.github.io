@@ -75,10 +75,15 @@ export function startMapStory(root: HTMLElement) {
     map.y + (x * sin + y * cos) * map.scale * SQUASH - (layer + 1) * map.gap,
   ];
 
-  const placeMap = ({ width, height }: Terrain) => {
+  const placeMap = ({ width, height, shapes }: Terrain) => {
     wide = isWide();
     const live = isLive();
-    map = { ...map, x: 0, y: 0, scale: (view.width * (wide ? 0.62 : 1.75)) / width, gap: wide ? 13 : 9 };
+    const scale = (view.width * (wide ? 0.62 : 1.75)) / width;
+    const gap = wide ? 13 : 9;
+    // Short, wide windows get a smaller map, so that its edges aren't cut off.
+    const tall = (width * Math.abs(sin) + height * cos) * SQUASH * scale + shapes.length * gap;
+    const fit = wide ? Math.min(1, (view.height * 0.9) / tall) : 1;
+    map = { ...map, x: 0, y: 0, scale: scale * fit, gap: gap * fit };
     const [middleX, middleY] = onMap(width * (wide ? 0.5 : 0.53), height * 0.5, 3);
     map.x = view.width * (wide && live ? 0.735 : 0.52) - middleX;
     map.y = view.height * (wide || !live ? 0.53 : 0.72) - middleY;
@@ -125,7 +130,8 @@ export function startMapStory(root: HTMLElement) {
 
   /**
    * Draws every name, and one dot, once onto a hidden sheet. While names turn upright they are moved as
-   * pictures, because turning 300 live labels makes the browser redraw every letter each frame.
+   * pictures, because turning 300 live labels makes the browser redraw every letter each frame. Phones
+   * also use the pictures for the scattered names, which slower ones can't draw as text without stuttering.
    */
   const drawNames = () => {
     const sheet = document.createElement("canvas");
@@ -240,7 +246,7 @@ export function startMapStory(root: HTMLElement) {
         context.rotate(place.tilt * (1 - sorted));
         context.globalAlpha = label;
         const maxWidth = lerp(width, columnWidth - 22, sorted);
-        if (sorted > 0 && sorted < 1) {
+        if (sorted < 1 && (sorted > 0 || !wide)) {
           const cell = names.cells[i]!;
           const scale = size / NAME.size;
           const tall = NAME.height * scale;

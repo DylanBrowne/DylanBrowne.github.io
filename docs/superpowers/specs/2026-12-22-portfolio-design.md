@@ -112,7 +112,7 @@ src/
 public/                    resume PDF, icon, link preview image
 ```
 
-**Project fields:** title, summary, status, order, role, team, tech, layers, highlights, optional picture (which one to use), optional repo and demo links, optional image with required alt text.
+**Project fields:** title, summary, status, period, order, role, team, tech, layers, highlights, optional picture (which one to use), optional repo and demo links, optional image with required alt text.
 **Project body (Markdown):** the problem, what I built, decisions, challenges, lessons.
 
 ### Links

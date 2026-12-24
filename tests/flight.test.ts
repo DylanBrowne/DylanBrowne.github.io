@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AREA, CALM_FLIGHTS, findProblems, FLAGGED, flightFrame, flightTime, TROUBLED_FLIGHT, VIEW, type Reading } from "../src/scripts/flight.ts";
+import { AREA, CALM_FLIGHTS, CAPTIONS, clock, findProblems, FLAGGED, flightFrame, flightTime, problemShown, TROUBLED_FLIGHT, VIEW, type Reading } from "../src/scripts/flight.ts";
 
 const calm: Reading = { x: 100, y: 100, altitude: 80, speed: 40, heading: 10, battery: 50 };
 const checksFor = (change: Partial<Reading>, before: Partial<Reading> = {}) =>
@@ -38,8 +38,18 @@ test("the troubled flight sets off all seven checks once, one at a time", () => 
   assert.equal(new Set(problems.map(({ second }) => second)).size, 7);
 });
 
-test("nothing goes wrong until the first caption has had its say", () => {
-  assert.ok(problemsIn(TROUBLED_FLIGHT)[0]!.second / (TROUBLED_FLIGHT.length - 1) > 0.42);
+test("no problem shows until the caption about readings starts to fade", () => {
+  const [, , fading] = CAPTIONS[1]!;
+  const shown = FLAGGED.filter((_, i) => problemShown(i, flightTime(fading)).ring > 0);
+  assert.deepEqual(shown.map(({ label }) => label), []);
+});
+
+test("times count minutes as well as seconds", () => {
+  assert.equal(clock(0), "0:00");
+  assert.equal(clock(29), "0:29");
+  assert.equal(clock(59), "0:59");
+  assert.equal(clock(60), "1:00");
+  assert.equal(clock(62), "1:02");
 });
 
 test("the other drones fly without a problem", () => {
@@ -64,9 +74,8 @@ test("scrolling plays the whole flight, and never backwards", () => {
 });
 
 test("every problem's label is fully up for at least 4% of the scroll, long enough to read", () => {
-  FLAGGED.forEach(({ second, label }, i) => {
-    const [shown, fading] = [second + 0.4, (FLAGGED[i + 1]?.second ?? Infinity) - 1.6];
-    const steps = Array.from({ length: 5001 }, (_, step) => flightTime(step / 5000)).filter((time) => time >= shown && time <= fading);
+  FLAGGED.forEach(({ label }, i) => {
+    const steps = Array.from({ length: 5001 }, (_, step) => flightTime(step / 5000)).filter((time) => problemShown(i, time).label === 1);
     assert.ok(steps.length / 5000 >= 0.04, `${label}: ${(steps.length / 50).toFixed(1)}%`);
   });
 });

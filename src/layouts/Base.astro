@@ -50,6 +50,25 @@ const preview = new URL("/preview.jpg", Astro.site);
           if (document.querySelector(waiting)) root.classList.remove("live");
         });
 
+        // The two layouts differ in height, so starting over returns to the section being read
+        // instead of the old scroll position.
+        let section;
+        let settling;
+        addEventListener("scroll", () => {
+          clearTimeout(settling);
+          settling = setTimeout(() => {
+            if (timer) return; // The window is changing size, which moves the page by itself.
+            const passed = [...document.querySelectorAll("article[id], #about, #contact")]
+              .filter((part) => part.getBoundingClientRect().top < innerHeight / 2);
+            section = passed.at(-1)?.id;
+          }, 150);
+        }, { passive: true });
+        document.addEventListener("DOMContentLoaded", () => {
+          if (!history.state?.section) return;
+          document.getElementById(history.state.section)?.scrollIntoView();
+          history.replaceState(null, "");
+        });
+
         // Start over if the answer changes, such as when the window grows or a phone is turned.
         // On touch screens only the width counts, because the address bar changes the height mid-scroll.
         // The wait ignores brief flickers, which would pull back visitors who are leaving the page.
@@ -60,12 +79,21 @@ const preview = new URL("/preview.jpg", Astro.site);
         const checkAgain = () => {
           clearTimeout(timer);
           timer = setTimeout(() => {
+            timer = 0;
             const changed = !touch.matches || still.matches !== wasStill || innerWidth !== width;
-            if (changed && canMove() !== live && document.querySelector(".scene")) location.reload();
+            if (changed && canMove() !== live && document.querySelector(".scene")) {
+              history.replaceState({ section }, "");
+              history.scrollRestoration = "manual";
+              location.reload();
+            }
             width = innerWidth;
           }, 300);
         };
-        addEventListener("load", () => { width = innerWidth; });
+        addEventListener("load", () => {
+          width = innerWidth;
+          // Chrome puts the old scroll position back right after this, so wait until that has passed.
+          setTimeout(() => { history.scrollRestoration = "auto"; });
+        });
         addEventListener("resize", checkAgain);
         still.addEventListener("change", checkAgain);
       }

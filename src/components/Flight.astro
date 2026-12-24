@@ -3,7 +3,7 @@
  * Three drones over a sheet of grid paper, and a list of the readings that failed a check.
  * This is the finished picture. flight-story.ts replays it as the visitor scrolls.
  */
-import { AREA, CALM_FLIGHTS, FLAGGED, flightFrame, toView, TROUBLED_FLIGHT, VIEW } from "../scripts/flight";
+import { AREA, CALM_FLIGHTS, clock, FLAGGED, flightFrame, toView, TROUBLED_FLIGHT, VIEW } from "../scripts/flight";
 import { polygon, polyline } from "../scripts/oblique";
 import { LAYER_COLORS } from "../scripts/palette";
 import PaperSheet from "./PaperSheet.astro";
@@ -17,7 +17,6 @@ const sheet = polygon([toView(-EDGE, -EDGE), toView(right, -EDGE), toView(right,
 let grid = "";
 for (let x = 0; x <= AREA.width; x += 76) grid += polyline([toView(x, 0), toView(x, AREA.depth)]);
 for (let y = 0; y <= AREA.depth; y += 76.6) grid += polyline([toView(0, y), toView(AREA.width, y)]);
-const clock = (second: number) => `0:${String(second).padStart(2, "0")}`;
 ---
 
 <div class="flight" data-flight>

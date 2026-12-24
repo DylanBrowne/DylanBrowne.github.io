@@ -14,7 +14,7 @@ const { title, repo, demo } = project.data;
 <ul class="links">
   {!onProjectPage && <li><a href={`/projects/${project.id}/`}>How {title} works</a></li>}
   {demo && <li><a href={demo}>Try it</a></li>}
-  {repo && <li><a href={repo}>Code on GitHub</a></li>}
+  {repo && <li><a href={repo}>{title} on GitHub</a></li>}
 </ul>
 
 <style>

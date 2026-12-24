@@ -50,6 +50,7 @@ export function startOpening(root: HTMLElement) {
   let wide = true;
   let fills: CanvasGradient[] = [];
   let shadows: HTMLCanvasElement[] = [];
+  let simplified = false;
   let terrain: Terrain | undefined;
 
   const drawMap = ({ width, height, shapes }: Terrain, progress: number) => {
@@ -95,6 +96,7 @@ export function startOpening(root: HTMLElement) {
     element: root,
     resize,
     simplify: () => {
+      simplified = true;
       density = 1;
       shadows = [];
       resize();
@@ -103,7 +105,7 @@ export function startOpening(root: HTMLElement) {
       if (terrain) drawMap(terrain, progress);
       const shown = 1 - range(progress, 0.05, 0.27);
       reveal(hero, shown, -90 * range(progress, 0.03, 0.29));
-      hero.style.visibility = shown ? "" : "hidden"; // Its link can't be used once it has faded.
+      hero.style.pointerEvents = shown ? "" : "none"; // Once faded, its link can't be clicked by accident.
       shade.style.opacity = String(1 - range(progress, 0.06, 0.34));
       reveal(statement, range(progress, 0.72, 0.88), lerp(36, 0, easeOut(range(progress, 0.72, 0.9))));
     },
@@ -118,7 +120,8 @@ export function startOpening(root: HTMLElement) {
     async (loaded) => {
       if (!context) return;
       fills = loaded.shapes.map((_, i) => layerFill(context, loaded, i));
-      shadows = await drawShadows(loaded);
+      const drawn = await drawShadows(loaded);
+      if (!simplified) shadows = drawn; // A slow device may have been asked to draw less in the meantime.
       terrain = loaded;
       redraw();
       requestAnimationFrame(() => root.classList.add("drawn"));

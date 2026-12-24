@@ -173,6 +173,12 @@ const map = `--map-width: ${terrain.width}; --map-height: ${terrain.height}; --t
     padding-block: 0;
     pointer-events: none;
     position: absolute;
+    transition: background-color 0s 0.4s;
+  }
+
+  /* Until the map has loaded, the bright still image is behind the statement instead of deep water. */
+  :global(.live) .scene:not(:global(.drawn)) .statement {
+    background: var(--deep);
   }
 
   @media (max-width: 760px) {

@@ -1,18 +1,10 @@
 import { captionsOf } from "./captions";
-import { CALM_FLIGHTS, FLAGGED, flightFrame, flightTime, toView, TROUBLED_FLIGHT, VIEW } from "./flight";
-import { clamp, easeInOut, easeOut, fadeBetween, lerp, range, type Fade } from "./motion";
+import { CALM_FLIGHTS, CAPTIONS, FLAGGED, flightFrame, flightTime, problemShown, toView, TROUBLED_FLIGHT, VIEW } from "./flight";
+import { clamp, easeInOut, easeOut, fadeBetween, lerp, range } from "./motion";
 import { addScene, isLive } from "./scenes";
 
-/** The checks get the longest caption, because seven problems show up during it. The flight's own pace is in flight.ts. */
-const CAPTIONS: Fade[] = [
-  [-1, 0, 0.06, 0.09],
-  [0.09, 0.13, 0.26, 0.3],
-  [0.3, 0.34, 0.74, 0.77],
-  [0.78, 0.83, 2, 3],
-];
-/** The part of the scroll during which the failed readings move to the list. */
+/** The part of the scroll during which the failed readings move to the list. The flight's own pace is in flight.ts. */
 const FILING = [0.77, 0.92] as const;
-const LAST = TROUBLED_FLIGHT.length - 1;
 
 /** Drones report as they fly. Readings that fail a check light up, then collect in a list. */
 export function startFlightStory(root: HTMLElement) {
@@ -74,18 +66,17 @@ export function startFlightStory(root: HTMLElement) {
     readout.style.transform = `translate(${(readoutX + 10).toFixed(1)}px, ${readoutY.toFixed(1)}px)`;
     readout.style.opacity = fadeBetween(progress, [0.08, 0.12, 0.26, 0.3]).toFixed(3);
 
-    FLAGGED.forEach(({ second, reading }, i) => {
+    FLAGGED.forEach(({ reading }, i) => {
       const ring = rings[i]!;
       const row = rows[i]!;
       const home = homes[i]!;
-      const found = clamp((time - second + 0.4) / 0.8);
-      ring.style.opacity = found.toFixed(3);
-      ring.style.transform = `scale(${lerp(2.6, 1, easeOut(found)).toFixed(3)})`;
+      const shown = problemShown(i, time);
+      ring.style.opacity = shown.ring.toFixed(3);
+      ring.style.transform = `scale(${lerp(2.6, 1, easeOut(shown.ring)).toFixed(3)})`;
 
       // Each label shows until the next problem, then waits to be filed.
-      const next = FLAGGED[i + 1]?.second ?? LAST + 4;
       const filed = easeInOut(clamp(filing * 1.6 - i * 0.1));
-      const label = Math.max(found * (1 - clamp((time - next + 1.6) / 1.2)), range(filed, 0, 0.35));
+      const label = Math.max(shown.label, range(filed, 0, 0.35));
       const [x, y] = above(...toView(reading.x, reading.y, reading.altitude), home.width, home.height);
       row.style.opacity = label.toFixed(3);
       row.style.transform = `translate(${(lerp(x - home.x, 0, filed)).toFixed(1)}px, ${lerp(y - home.y, 0, filed).toFixed(1)}px)`;

@@ -7,7 +7,7 @@ const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
   schema: ({ image }) =>
     z
-      .object({
+      .strictObject({
         title: z.string(),
         summary: z.string(),
         /** Position on the home page, lowest first. */

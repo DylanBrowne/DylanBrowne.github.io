@@ -3,7 +3,7 @@
  * Shared by the static diagram and the scroll scene, so it uses no browser APIs.
  */
 
-import { lerp, range } from "./motion.ts";
+import { clamp, lerp, range, type Fade } from "./motion.ts";
 import { obliqueView, spot, SQUASH, TURN } from "./oblique.ts";
 
 /** What a drone reports once a second. Position in meters, altitude in meters, speed in mph. */
@@ -116,6 +116,17 @@ export const FLAGGED = TROUBLED_FLIGHT.flatMap((reading, second) =>
   second === 0 ? [] : findProblems(TROUBLED_FLIGHT[second - 1]!, reading).map((problem) => ({ ...problem, second, reading })),
 );
 
+/** A time in the flight, as shown in the list. */
+export const clock = (second: number) => `${Math.floor(second / 60)}:${String(second % 60).padStart(2, "0")}`;
+
+/** When each caption shows. The checks get the longest one, because seven problems show up during it. */
+export const CAPTIONS: Fade[] = [
+  [-1, 0, 0.06, 0.09],
+  [0.09, 0.13, 0.26, 0.3],
+  [0.3, 0.34, 0.74, 0.77],
+  [0.78, 0.83, 2, 3],
+];
+
 /** Where in the scroll the drones take off, the first and last problems show, and the drones stop. */
 const PACE = { takeoff: 0.04, firstProblem: 0.33, lastProblem: 0.73, end: 0.77 };
 
@@ -134,6 +145,13 @@ export function flightTime(progress: number) {
   const [[from, start], [to, end]] = [STOPS[next - 1]!, STOPS[next]!];
   const t = range(progress, from, to);
   return lerp(start, end, t - (0.8 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI));
+}
+
+/** How visible a problem's ring and label are, `time` seconds into the flight. A label fades before the next problem. */
+export function problemShown(index: number, time: number) {
+  const next = FLAGGED[index + 1]?.second ?? Infinity;
+  const ring = clamp((time - FLAGGED[index]!.second + 0.4) / 0.8);
+  return { ring, label: ring * (1 - clamp((time - next + 1.6) / 1.2)) };
 }
 
 /** Size of the drawing, seen at an angle from above. */
